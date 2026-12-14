@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://aiproaz2026-jpg.github.io/hazzaalblushi95/sitemap.xml
+Sitemap: https://hazzaalblushi95.github.io/sitemap.xml
