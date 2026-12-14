@@ -46,7 +46,7 @@ sitemap.xml  robots.txt
 
 ## بعد ربط دومين خاص
 
-استبدل `https://aiproaz2026-jpg.github.io/hazzaalblushi95/` بالدومين الجديد في:
+استبدل `https://hazzaalblushi95.github.io/` بالدومين الجديد في:
 - `sitemap.xml`
 - `robots.txt`
 - وسوم `canonical` و `og:url` و `og:image` و `twitter:image` في الأربع صفحات
