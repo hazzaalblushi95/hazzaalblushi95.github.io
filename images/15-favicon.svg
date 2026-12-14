@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="هزاع البلوشي">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F7E7B2"/>
+      <stop offset=".45" stop-color="#D9B453"/>
+      <stop offset="1" stop-color="#8A6A1B"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="#0B0C0E"/>
+  <path d="M32 11.5c8.1 0 13.2 6.1 13.2 13.3v23.7H18.8V24.8c0-7.2 5.1-13.3 13.2-13.3Z" fill="none" stroke="url(#g)" stroke-width="2.6"/>
+  <path d="M32 23.4 37.4 32 32 40.6 26.6 32Z" fill="url(#g)"/>
+</svg>
