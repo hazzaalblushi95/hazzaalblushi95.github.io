@@ -1906,8 +1906,8 @@ OneSignalDeferred.push(async function (OneSignal) {
     appId: "46d8487e-98da-43f3-a249-41e179507346",
     notifyButton: { enable: false },
     allowLocalhostAsSecureOrigin: true,
-    serviceWorkerPath: "/preview/sw.js",
-    serviceWorkerParam: { scope: "/preview/" }
+    serviceWorkerPath: "/sw.js",
+    serviceWorkerParam: { scope: "/" }
   });
   if (window.__osResolve) window.__osResolve(OneSignal);
 });
