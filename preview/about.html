@@ -1148,7 +1148,7 @@ html[data-theme="dark"] .mini-bar{background:#14140F;border-color:rgba(255,255,2
     </div>
     <p class="foot-visits"><span data-i18n="ui.visits_pre">زار هذا الموقع نحو أكثر من</span> <b class="num" data-visits>—</b> <span data-i18n="ui.visits_post">زائر</span></p>
     <p class="foot-visits"><span data-i18n="ui.listens_total">إجمالي الاستماعات لكل التلاوات:</span> <b class="num" data-listens-total>—</b></p>
-    <p class="foot-build">آخر تحديث: <span class="num">2026-12-15 14:34</span></p>
+    <p class="foot-build">آخر تحديث: <span class="num">2026-12-15 14:35</span></p>
   </div>
 </footer>
 <div class="modal" id="login-modal" hidden>
@@ -3352,6 +3352,55 @@ OneSignalDeferred.push(async function (OneSignal) {
   applyTheme(currentTheme(), false);
   paintAuth();
   paintNotif();
+})();
+
+/* ---------- soft navigation: keeps the audio player alive across pages ---------- */
+(function () {
+  if (!window.fetch || !window.DOMParser || !history.pushState) return;
+  function isInternal(a) {
+    if (!a || a.target || a.hasAttribute('download')) return false;
+    if (a.origin !== location.origin) return false;
+    var p = a.pathname;
+    if (!/\.html?$/.test(p) && p !== '/') return false;
+    if (/admin\.html$/.test(p)) return false;
+    return true;
+  }
+  function swap(html, url, push) {
+    var doc = new DOMParser().parseFromString(html, 'text/html');
+    var nm = doc.querySelector('main'), om = document.querySelector('main');
+    if (!nm || !om) { location.href = url; return; }
+    om.querySelectorAll('video, audio').forEach(function (el) { try { el.pause(); } catch (e) {} });
+    om.replaceWith(document.adoptNode(nm));
+    if (doc.title) document.title = doc.title;
+    document.body.setAttribute('data-title', doc.body.getAttribute('data-title') || '');
+    var path = url.split('#')[0].replace(location.origin, '');
+    document.querySelectorAll('a[href$=".html"]').forEach(function (l) {
+      var h = l.getAttribute('href') || '';
+      if (h.indexOf('http') === 0) return;
+      var on = h.replace(/^\.\//, '') === path.replace(/^\//, '');
+      l.classList.toggle('is-active', on);
+      if (on) l.setAttribute('aria-current', 'page'); else l.removeAttribute('aria-current');
+    });
+    document.querySelectorAll('.rv').forEach(function (e) { e.classList.add('in'); });
+    if (push) history.pushState({ soft: 1 }, '', url);
+    window.scrollTo(0, 0);
+  }
+  function go(url, push) {
+    document.documentElement.classList.add('is-loading');
+    fetch(url, { cache: 'no-store', credentials: 'same-origin' })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(function (t) { swap(t, url, push); })
+      .catch(function () { location.href = url; })
+      .then(function () { document.documentElement.classList.remove('is-loading'); });
+  }
+  document.addEventListener('click', function (e) {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (!isInternal(a)) return;
+    e.preventDefault();
+    go(a.href, true);
+  });
+  window.addEventListener('popstate', function () { go(location.href, false); });
 })();
 
 </script>
