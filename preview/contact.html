@@ -1105,7 +1105,7 @@ html[data-theme="dark"] .mini-bar{background:#14140F;border-color:rgba(255,255,2
     </div>
     <p class="foot-visits"><span data-i18n="ui.visits_pre">زار هذا الموقع نحو أكثر من</span> <b class="num" data-visits>—</b> <span data-i18n="ui.visits_post">زائر</span></p>
     <p class="foot-visits"><span data-i18n="ui.listens_total">إجمالي الاستماعات لكل التلاوات:</span> <b class="num" data-listens-total>—</b></p>
-    <p class="foot-build">آخر تحديث: <span class="num">2026-12-15 14:10</span></p>
+    <p class="foot-build">آخر تحديث: <span class="num">2026-12-15 14:14</span></p>
   </div>
 </footer>
 <div class="modal" id="login-modal" hidden>
@@ -4047,6 +4047,40 @@ OneSignalDeferred.push(async function (OneSignal) {
       }, 300);
     }
   });
+})();
+
+</script>
+<script>
+/* appcheck.js — Firebase App Check (reCAPTCHA v3) for the RTDB counters.
+   Disabled by default: set window.HAZZA_APPCHECK = {siteKey:'...', debugToken:false}
+   before this file loads to turn it on. Nothing runs while it is unset. */
+(function () {
+  var cfg = window.HAZZA_APPCHECK;
+  if (!cfg || !cfg.siteKey) return;
+
+  function load(src) {
+    return new Promise(function (res, rej) {
+      var s = document.createElement('script');
+      s.src = src; s.type = 'module'; s.onload = res; s.onerror = rej;
+      document.head.appendChild(s);
+    });
+  }
+
+  (async function () {
+    try {
+      var appMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js');
+      var acMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check.js');
+      var app = appMod.initializeApp({ projectId: 'hazza-site', databaseURL: 'https://hazza-site-default-rtdb.firebaseio.com' }, 'hazza');
+      var ac = acMod.initializeAppCheck(app, {
+        provider: new acMod.ReCaptchaV3Provider(cfg.siteKey),
+        isTokenAutoRefreshEnabled: true
+      });
+      if (cfg.debugToken && /[?&]debug_appcheck=1/.test(location.search)) {
+        self.FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+      }
+      window.__hazzaAppCheck = ac;
+    } catch (e) {}
+  })();
 })();
 
 </script>
