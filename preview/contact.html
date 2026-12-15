@@ -3063,7 +3063,7 @@ OneSignalDeferred.push(async function (OneSignal) {
     likeBtn.querySelector('span').textContent = t('ui.like', 'لايك');
     copyBtn.querySelector('span').textContent = t('ui.copy_link', 'نسخ الرابط');
 
-    playBtn.addEventListener('click', function (e) { e.stopPropagation(); onPlay(); });
+    if (data.kind !== 'yt') playBtn.addEventListener('click', function (e) { e.stopPropagation(); onPlay(); });
     dlBtn.addEventListener('click', function (e) {
       e.stopPropagation();
       if (!data.src) return;
@@ -3333,8 +3333,14 @@ OneSignalDeferred.push(async function (OneSignal) {
     function toggle() {
       if (!data.src) { toast(t('ui.no_media', 'الملف لسه ما اترفعش')); return; }
       openStage();
-      if (media.paused) media.play().catch(function () { toast(t('ui.no_media', 'الملف لسه ما اترفعش')); });
-      else media.pause();
+      if (media.paused) {
+        var pr = media.play();
+        if (pr && pr.catch) pr.catch(function () {
+          /* only a real media error means the file is missing; an autoplay/abort
+             rejection while the stream loads is not. */
+          if (media.error) toast(t('ui.no_media', 'الملف لسه ما اترفعش'));
+        });
+      } else media.pause();
     }
 
     st.toggle.addEventListener('click', toggle);
