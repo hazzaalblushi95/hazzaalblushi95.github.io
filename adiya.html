@@ -856,6 +856,8 @@ html[data-theme="dark"] .bio-num{background:var(--gold);color:#0D0D0D}
 .bio-chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .bio-chips li{background:var(--cream);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13.5px;color:var(--ink-soft)}
 html[data-theme="dark"] .bio-chips li{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.13);color:#EDEAE3}
+.foot-visits{font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.foot-visits b{font-weight:600;color:var(--ink)}
 
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -1010,6 +1012,7 @@ html[data-theme="dark"] .bio-chips li{background:rgba(255,255,255,.07);border-co
     </div>
     <div class="footer-bottom">
       <span>© 2026 <span data-i18n="site.name">هزاع البلوشي</span> · <span data-i18n="ui.rights">جميع الحقوق محفوظة</span></span>
+      <span class="foot-visits"><span data-i18n="ui.visits">زيارات</span> <b class="num" data-visits>—</b></span>
       <span class="en">hazzaalblushi95</span>
     </div>
   </div>
@@ -3783,7 +3786,7 @@ OneSignalDeferred.push(async function (OneSignal) {
     }
     var playBtn = e.target.closest('.m-play, .mp-bigplay, .mp-toggle, .mp-yt-big');
     if (playBtn) countListen(id);
-  }, false);
+  }, true);
 
   if (!sessionStorage.getItem(K + '-v')) {
     sessionStorage.setItem(K + '-v', '1');
