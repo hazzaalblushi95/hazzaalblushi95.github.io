@@ -681,6 +681,42 @@ body.modal-open{overflow:hidden}
 .kids-tag{justify-self:start;font-size:.72rem;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
 @media (max-width:720px){.kids-grid{grid-template-columns:1fr}}
 
+/* ---- publish panel ---- */
+.admin-form{display:grid;gap:18px;margin-block-start:8px;max-width:720px;margin-inline:auto}
+.admin-grid{display:grid;grid-template-columns:1fr;gap:18px}
+.field{display:grid;gap:8px}
+.field-label{font-size:.9rem;font-weight:600}
+.field-input{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;font-size:.98rem;transition:border-color .2s var(--ease),box-shadow .2s var(--ease)}
+.field-input:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(0,0,0,.06)}
+.field-area{resize:vertical;min-height:92px;line-height:1.7}
+.field-hint{font-size:.8rem;color:var(--muted)}
+.cover-drop{position:relative;border:1px dashed var(--line);border-radius:16px;background:var(--surface);overflow:hidden;min-height:170px;display:grid}
+.cover-input{position:absolute;inset:0;opacity:0;cursor:pointer;z-index:2}
+.cover-label{display:grid;place-items:center;gap:6px;padding:22px;text-align:center;cursor:pointer}
+.cover-icon{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:rgba(0,0,0,.05);color:var(--muted)}
+.cover-icon svg{width:16px;height:16px}
+.cover-text{font-weight:600;font-size:.92rem}
+.cover-hint{font-size:.78rem;color:var(--muted)}
+.cover-preview{width:100%;height:170px;object-fit:cover;display:block}
+.cover-drop.has-img .cover-label{display:none}
+.file-btn{display:inline-flex;align-items:center;gap:8px;justify-self:start;padding:9px 16px;border:1px solid var(--line);border-radius:999px;cursor:pointer;font-size:.86rem}
+.admin-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin-block-start:4px}
+.btn-ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
+.admin-note{font-size:.8rem;color:var(--muted)}
+.admin-gate{display:grid;gap:12px;justify-items:start;padding:22px;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+
+
+[hidden]{display:none !important}
+
+/* ---- publish settings + status ---- */
+.admin-status{font-size:.86rem;color:var(--muted)}
+.admin-status.is-bad{color:#b3261e}
+.admin-settings{margin-block-start:26px;border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--surface)}
+.admin-settings summary{cursor:pointer;font-weight:600;font-size:.92rem}
+.admin-token-row{display:flex;gap:10px;margin-block-start:10px;flex-wrap:wrap}
+.admin-token-row .field-input{flex:1 1 240px}
+.card.media--pub{text-decoration:none;color:inherit}
+
 </style>
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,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">
 <link rel="icon" type="image/png" sizes="16x16" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAABCGlDQ1BJQ0MgUHJvZmlsZQAAeJxjYGA8wQAELAYMDLl5JUVB7k4KEZFRCuwPGBiBEAwSk4sLGHADoKpv1yBqL+viUYcLcKakFicD6Q9ArFIEtBxopAiQLZIOYWuA2EkQtg2IXV5SUAJkB4DYRSFBzkB2CpCtkY7ETkJiJxcUgdT3ANk2uTmlyQh3M/Ck5oUGA2kOIJZhKGYIYnBncAL5H6IkfxEDg8VXBgbmCQixpJkMDNtbGRgkbiHEVBYwMPC3MDBsO48QQ4RJQWJRIliIBYiZ0tIYGD4tZ2DgjWRgEL7AwMAVDQsIHG5TALvNnSEfCNMZchhSgSKeDHkMyQx6QJYRgwGDIYMZAKbWPz9HbOBQAAAC3ElEQVR4nCXLXWxTZRgH8P/znrenp+vWraWl1HYwP2YUxWVDkMTNIZkmA26MMZiFRDGKUa68UcON3ghXfsQEjBFBiTExXCjGxIQQw8IkyodaNgYGljDaTNkG3Wl72vP5PF74u//RzWsXyFAkCJ0WEnGv6QhBmMHMzCwCZgYgAiIBKRHhMLp48NDPz+1ZODWZXLMaEYMFhiatwQwiAohIKaUUqXh3qnLqbMwyR4981L5jL527ZHWl4j1phFFUb5qplJASQFggUMrQke93ri3MfHq09ucVt+Fk1vc3K9Xq6cnlPy7nNg109q3LbhpkwDA1h1HkeTpstgpbNnb1Fn23NXzog1hct+sNu1ItPTtaembrmTfecd7/MJFfreLm+tcmspsHlZVNXz1+Qqc6dv50vCO/qvrLOas79djre+wb88HSndLYqNlbiKV72FAzX3zLbVcHTrs+d2vo3X1+vdFcWFy8WA59P7txw8L0teLWYQrCx1/d7bfdlb/nzFVpz25ot7YSS1ipdaXA81P39v574bKVzxWHn9h2YH8il3Xt+uT+g0HdMbMZI27eMzairEx6cXp25rOvvH9uX//6hF2dLwwNzH7+zY/jE8vl6UdeemHDKxPJfO7FqZODb+0FM92a+6ty9vfT+96O61jmwf7Mw/12eZYj9Dz0ANfsKOT5yamnDh9Yu/1p9oPA81XgtEojm3ed+aHw5JaxYx8PvPnyQvlS345tI5+8J8qAVtu/P3rf8+Nh2w1cT0Ro7spvkR8k1+Sufvnd9OFjSlQi3TN+8ojWOmq2fLuhkx32zQolrGRfMfQ8LSxK6/by3ft37bTyWfGDmKHdmn176rwRtwKn5S7VdGciO/QoQCKg6+VfAYAIIvHuLgL5K7YAoeN0lYochaHnk2FwxKHvAaQBABARAtyaTURkGADMTLq1YoNAROz5IgJAhDULEwgAi/yfwQwg8iIQQSAiAhEICQnkP71md9Yg2WtyAAAAAElFTkSuQmCC">
@@ -746,6 +782,19 @@ body.modal-open{overflow:hidden}
 <article class="card dua">
   <h3 class="card-title" data-i18n="mun.m3.title">مناجاة الليل</h3>
   <p class="dua-text" data-i18n="mun.m3.text">في سكون الليل، حين ينام الناس، أقول لك يا ربّ: اجعل لي في هذا الليل نصيباً من رحمتك.</p>
+</article></div>
+  <div class="section-head" style="margin-block-start:clamp(22px,3vw,34px)"><div><h2 data-i18n="ui.mun_videos">مناجاة مرئية</h2></div></div>
+  <div class="grid grid-2 rv"><article class="card media media--yt" data-id="SgK-6oJdgHY" data-kind="yt" data-yt="https://www.youtube.com/embed/SgK-6oJdgHY">
+  <img class="m-poster" src="https://i.ytimg.com/vi/SgK-6oJdgHY/hqdefault.jpg" alt="" loading="lazy" width="480" height="270">
+  <div class="m-head">
+    <span class="m-meta"><span class="m-title">اللهم تقبل توبتنا 🤲 مناجاة خاشعة بصوت الشيخ هزاع البلوشي</span><span class="m-sub">8:07</span></span>
+  </div>
+</article>
+<article class="card media media--yt" data-id="HUK2PIfnpKY" data-kind="yt" data-yt="https://www.youtube.com/embed/HUK2PIfnpKY">
+  <img class="m-poster" src="https://i.ytimg.com/vi/HUK2PIfnpKY/hqdefault.jpg" alt="" loading="lazy" width="480" height="270">
+  <div class="m-head">
+    <span class="m-meta"><span class="m-title">مناجاة القارئ هزاع البلوشي </span><span class="m-sub"></span></span>
+  </div>
 </article></div>
 </section>
 </main>
@@ -956,6 +1005,101 @@ window.I18N = {
 "ar": "أدعية مأثورة تُقرأ وتُسمع.",
 "en": "Traditional supplications, to read and to hear.",
 "fr": "Invocations traditionnelles, à lire et à écouter."
+},
+"ui.admin_title": {
+"ar": "لوحة النشر",
+"en": "Publish",
+"fr": "Publier"
+},
+"ui.admin_sub": {
+"ar": "أضف تلاوة جديدة: العنوان، الغلاف، الفيديو، والقسم.",
+"en": "Add a new recitation: title, cover, video and section.",
+"fr": "Ajouter une récitation: titre, couverture, vidéo et section."
+},
+"ui.admin_gate": {
+"ar": "سجّل الدخول الأول عشان تنشر.",
+"en": "Sign in first to publish.",
+"fr": "Connectez-vous pour publier."
+},
+"ui.admin_signin": {
+"ar": "تسجيل الدخول",
+"en": "Sign in",
+"fr": "Se connecter"
+},
+"ui.admin_title_ar": {
+"ar": "العنوان بالعربي",
+"en": "Arabic title",
+"fr": "Titre arabe"
+},
+"ui.admin_title_en": {
+"ar": "العنوان بالإنجليزي",
+"en": "English title",
+"fr": "Titre anglais"
+},
+"ui.admin_desc": {
+"ar": "وصف قصير",
+"en": "Short description",
+"fr": "Description courte"
+},
+"ui.admin_desc_ph": {
+"ar": "تلاوة كاملة بصوت الشيخ هزاع البلوشي",
+"en": "Full recitation by Hazza Al Blushi",
+"fr": "Récitation complète par Hazza Al Blushi"
+},
+"ui.admin_cover": {
+"ar": "صورة الغلاف",
+"en": "Cover image",
+"fr": "Image de couverture"
+},
+"ui.admin_cover_pick": {
+"ar": "اختر صورة أو اسحبها هنا",
+"en": "Choose an image or drop it here",
+"fr": "Choisir une image ou la déposer ici"
+},
+"ui.admin_cover_hint": {
+"ar": "JPG أو PNG، يفضّل 16:9",
+"en": "JPG or PNG, 16:9 preferred",
+"fr": "JPG ou PNG, 16:9 de préférence"
+},
+"ui.admin_video": {
+"ar": "الفيديو",
+"en": "Video",
+"fr": "Vidéo"
+},
+"ui.admin_video_hint": {
+"ar": "الصق رابط يوتيوب بأعلى جودة، أو ارفع ملف فيديو.",
+"en": "Paste a YouTube link in top quality, or upload a video file.",
+"fr": "Collez un lien YouTube en haute qualité, ou importez un fichier."
+},
+"ui.admin_video_file": {
+"ar": "اختيار ملف فيديو",
+"en": "Choose a video file",
+"fr": "Choisir un fichier vidéo"
+},
+"ui.admin_section": {
+"ar": "القسم",
+"en": "Section",
+"fr": "Section"
+},
+"ui.admin_surah": {
+"ar": "رقم السورة (اختياري)",
+"en": "Surah number (optional)",
+"fr": "Numéro de sourate (optionnel)"
+},
+"ui.admin_publish": {
+"ar": "نشر",
+"en": "Publish",
+"fr": "Publier"
+},
+"ui.admin_draft": {
+"ar": "حفظ كمسودة",
+"en": "Save draft",
+"fr": "Enregistrer le brouillon"
+},
+"ui.admin_note": {
+"ar": "الواجهة فقط — النشر الفعلي هيتوصل بعدين.",
+"en": "Interface only — real publishing comes later.",
+"fr": "Interface seulement — la publication réelle viendra plus tard."
 },
 "ui.kids_kicker": {
 "ar": "للصغار",
@@ -1550,6 +1694,126 @@ window.MEDIA_MANIFEST = {
 
 </script>
 <script>
+/* Publish panel: writes data/items.json + cover images straight to GitHub
+   through the Contents API, using a fine-grained token the owner pastes once. */
+(function () {
+  var TOKEN_KEY = 'hazza-gh-token';
+  var OWNER = 'hazzaalblushi95';
+  var REPO = 'hazzaalblushi95.github.io';
+  var BRANCH = 'main';
+  var API = 'https://api.github.com/repos/' + OWNER + '/' + REPO + '/contents/';
+  var ITEMS = 'data/items.json';
+
+  function tok() { try { return localStorage.getItem(TOKEN_KEY) || ''; } catch (e) { return ''; } }
+  function setTok(v) { try { v ? localStorage.setItem(TOKEN_KEY, v) : localStorage.removeItem(TOKEN_KEY); } catch (e) {} }
+
+  function b64(str) {
+    var bytes = new TextEncoder().encode(str), bin = '';
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin);
+  }
+  function b64buf(buf) {
+    var bytes = new Uint8Array(buf), bin = '', chunk = 0x8000;
+    for (var i = 0; i < bytes.length; i += chunk) {
+      bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+    }
+    return btoa(bin);
+  }
+  function unb64(b) {
+    var bin = atob(b.replace(/\s/g, '')), bytes = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(bytes);
+  }
+
+  function gh(path, opts) {
+    opts = opts || {};
+    opts.headers = Object.assign({
+      'Authorization': 'Bearer ' + tok(),
+      'Accept': 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28'
+    }, opts.headers || {});
+    return fetch(API + path, opts).then(function (r) {
+      if (r.status === 404) return null;
+      if (!r.ok) return r.text().then(function (t) { throw new Error(r.status + ' ' + t.slice(0, 160)); });
+      return r.json();
+    });
+  }
+
+  function putFile(path, contentB64, message, sha) {
+    var body = { message: message, content: contentB64, branch: BRANCH };
+    if (sha) body.sha = sha;
+    return gh(path, { method: 'PUT', body: JSON.stringify(body) });
+  }
+
+  function readItems() {
+    return gh(ITEMS + '?ref=' + BRANCH).then(function (f) {
+      if (!f) return { items: [], sha: null };
+      var parsed = [];
+      try { parsed = JSON.parse(unb64(f.content)); } catch (e) { parsed = []; }
+      return { items: Array.isArray(parsed) ? parsed : (parsed.items || []), sha: f.sha };
+    });
+  }
+
+  function slug(s) {
+    return (s || 'cover').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'cover';
+  }
+
+  function publish(form, status) {
+    if (!tok()) { status('لازم تحط التوكن الأول من الإعدادات.', true); return Promise.reject(new Error('no token')); }
+    var fd = new FormData(form);
+    var item = {
+      title_ar: (fd.get('title_ar') || '').trim(),
+      title_en: (fd.get('title_en') || '').trim(),
+      desc: (fd.get('desc') || '').trim(),
+      section: fd.get('section') || 'visual',
+      surah: fd.get('surah') ? Number(fd.get('surah')) : null,
+      video_url: (fd.get('video_url') || '').trim(),
+      cover_path: '',
+      created_at: new Date().toISOString()
+    };
+    if (!item.title_ar) { status('العنوان العربي مطلوب.', true); return Promise.reject(new Error('title')); }
+
+    status('بنرفع الغلاف…');
+    var coverInput = form.querySelector('#cover-input');
+    var coverFile = coverInput && coverInput.files && coverInput.files[0];
+    var coverStep = Promise.resolve(null);
+    if (coverFile) {
+      var ext = (coverFile.name.split('.').pop() || 'jpg').toLowerCase();
+      var path = 'assets/covers/' + Date.now() + '-' + slug(item.title_en || item.title_ar) + '.' + ext;
+      coverStep = coverFile.arrayBuffer().then(function (buf) {
+        return putFile(path, b64buf(buf), 'cover: ' + (item.title_en || item.title_ar));
+      }).then(function () {
+        item.cover_path = path;
+        return path;
+      });
+    }
+
+    return coverStep.then(function () {
+      status('بنحدّث data/items.json…');
+      return readItems();
+    }).then(function (cur) {
+      var list = cur.items.concat([item]);
+      var payload = JSON.stringify(list, null, 2);
+      return putFile(ITEMS, b64(payload), 'publish: ' + (item.title_en || item.title_ar), cur.sha);
+    }).then(function () {
+      status('تم النشر ✓ الصفحة هتتحدث خلال دقيقة.');
+      form.reset();
+      var prev = document.getElementById('cover-preview');
+      var drop = document.getElementById('cover-drop');
+      if (prev) { prev.hidden = true; prev.removeAttribute('src'); }
+      if (drop) drop.classList.remove('has-img');
+      return item;
+    }).catch(function (e) {
+      status('فشل النشر: ' + e.message, true);
+      throw e;
+    });
+  }
+
+  window.HazzaPublish = { publish: publish, token: tok, setToken: setTok };
+})();
+
+</script>
+<script>
 /* Hazza Al Blushi — site behaviour: i18n, tabs, player, reveal. */
 (function () {
   'use strict';
@@ -1854,6 +2118,97 @@ window.MEDIA_MANIFEST = {
   document.querySelectorAll('[data-logout]').forEach(function (b) {
     b.addEventListener('click', function () { authSet(null); paintAuth(); });
   });
+
+  document.querySelectorAll('[data-open-login]').forEach(function (b) {
+    b.addEventListener('click', openModal);
+  });
+
+  /* ---------------- publish panel ---------------- */
+  var gate = document.getElementById('admin-gate');
+  var pubForm = document.getElementById('publish-form');
+  if (gate || pubForm) {
+    var paintGate = function () {
+      var a = authGet();
+      if (gate) gate.hidden = !!a;
+      if (pubForm) pubForm.hidden = !a;
+    };
+    paintGate();
+    document.addEventListener('click', function () { setTimeout(paintGate, 0); });
+    var coverInput = document.getElementById('cover-input');
+    var coverPreview = document.getElementById('cover-preview');
+    var coverDrop = document.getElementById('cover-drop');
+    if (coverInput && coverPreview) {
+      coverInput.addEventListener('change', function () {
+        var f = coverInput.files && coverInput.files[0];
+        if (!f) return;
+        var url = URL.createObjectURL(f);
+        coverPreview.src = url;
+        coverPreview.hidden = false;
+        if (coverDrop) coverDrop.classList.add('has-img');
+      });
+    }
+    if (pubForm) {
+      var statusEl = document.getElementById('admin-status');
+      var setStatus = function (msg, bad) {
+        if (!statusEl) return;
+        statusEl.textContent = msg;
+        statusEl.classList.toggle('is-bad', !!bad);
+      };
+      pubForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!window.HazzaPublish) { setStatus('محرك النشر مش محمّل.', true); return; }
+        var btn = pubForm.querySelector('[type=submit]');
+        if (btn) btn.disabled = true;
+        window.HazzaPublish.publish(pubForm, setStatus).catch(function () {}).then(function () {
+          if (btn) btn.disabled = false;
+        });
+      });
+      var tokenInput = document.getElementById('gh-token');
+      var tokenState = document.getElementById('gh-token-state');
+      var paintToken = function () {
+        if (!tokenState) return;
+        tokenState.textContent = window.HazzaPublish && window.HazzaPublish.token()
+          ? t('ui.admin_token_set', 'التوكن محفوظ على المتصفح ده.')
+          : t('ui.admin_token_unset', 'مفيش توكن محفوظ.');
+      };
+      paintToken();
+      var saveBtn = document.getElementById('gh-save');
+      if (saveBtn) saveBtn.addEventListener('click', function () {
+        var v = (tokenInput && tokenInput.value || '').trim();
+        if (!v) return;
+        window.HazzaPublish.setToken(v);
+        if (tokenInput) tokenInput.value = '';
+        paintToken();
+        setStatus('تم حفظ التوكن ✓');
+      });
+      var clearBtn = document.getElementById('gh-clear');
+      if (clearBtn) clearBtn.addEventListener('click', function () {
+        window.HazzaPublish.setToken('');
+        paintToken();
+        setStatus('اتمسح التوكن.');
+      });
+    }
+  }
+
+  /* ---------------- published items feed ---------------- */
+  var feed = document.querySelector('[data-feed]');
+  if (feed) {
+    fetch('data/items.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : []; }).then(function (list) {
+      if (!Array.isArray(list) || !list.length) return;
+      var want = feed.getAttribute('data-feed');
+      var rows = list.filter(function (it) { return !want || it.section === want; }).slice(-6).reverse();
+      if (!rows.length) return;
+      feed.innerHTML = rows.map(function (it) {
+        var cover = it.cover_path ? '<img class="m-poster" src="' + it.cover_path + '" alt="" loading="lazy">' : '';
+        var title = it.title_ar || it.title_en || '';
+        var sub = it.desc || it.title_en || '';
+        return '<a class="card media media--pub" href="' + (it.video_url || '#') + '" target="_blank" rel="noopener">' + cover +
+          '<div class="m-head"><span class="m-meta"><span class="m-title">' + title + '</span><span class="m-sub">' + sub + '</span></span></div></a>';
+      }).join('');
+      feed.classList.add('in');
+      var sec = feed.closest('section'); if (sec) sec.hidden = false;
+    }).catch(function () {});
+  }
 
   /* ---------------- notifications ---------------- */
   var notifBtn = document.querySelector('[data-notif]');
