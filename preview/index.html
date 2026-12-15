@@ -3,6 +3,24 @@
 <head><meta name="robots" content="noindex,nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>/* self-heal: remove the old caching service worker and its caches */
+(function () {
+  if (!('serviceWorker' in navigator)) return;
+  try {
+    navigator.serviceWorker.getRegistrations().then(function (rs) {
+      rs.forEach(function (r) {
+        var s = (r.active && r.active.scriptURL) || (r.waiting && r.waiting.scriptURL) || (r.installing && r.installing.scriptURL) || '';
+        if (!s || /\/sw\.js$/.test(s)) { try { r.unregister(); } catch (e) {} }
+      });
+    }).catch(function () {});
+  } catch (e) {}
+  if (window.caches && caches.keys) {
+    caches.keys().then(function (ks) {
+      ks.forEach(function (k) { try { caches.delete(k); } catch (e) {} });
+    }).catch(function () {});
+  }
+})();
+</script>
 
 <title>هزاع البلوشي — الرئيسية</title>
 <meta name="description" content="من ولاية لوى في سلطنة عُمان إلى مسامع العالم. تلاوات خاشعة، وحسابات رسمية، وكل جديد في مكان واحد.">
@@ -442,7 +460,7 @@
     </div>
     <p class="foot-visits"><span data-i18n="ui.visits_pre">زار هذا الموقع نحو أكثر من</span> <b class="num" data-visits>—</b> <span data-i18n="ui.visits_post">زائر</span></p>
     <p class="foot-visits"><span data-i18n="ui.listens_total">إجمالي الاستماعات لكل التلاوات:</span> <b class="num" data-listens-total>—</b></p>
-    <p class="foot-build"><span data-i18n="ui.updated">آخر تحديث:</span> <span class="num">2026-12-15 16:58</span></p>
+    <p class="foot-build"><span data-i18n="ui.updated">آخر تحديث:</span> <span class="num">2026-12-15 17:08</span></p>
   </div>
 </footer>
 <div class="player" role="region" aria-label="Player">
@@ -515,14 +533,14 @@ OneSignalDeferred.push(async function (OneSignal) {
       }
     },
     allowLocalhostAsSecureOrigin: true,
-    serviceWorkerPath: "/sw.js",
+    serviceWorkerPath: "/OneSignalSDKWorker.js",
     serviceWorkerParam: { scope: "/" }
   });
   if (window.__osResolve) window.__osResolve(OneSignal);
 });
 </script>
 <script src="js/publish.js?v=bdba4cce"></script>
-<script src="js/app.js?v=5bb9b779"></script>
+<script src="js/app.js?v=7feb5d73"></script>
 <script src="js/player.js?v=885ed447"></script>
 <script src="js/counters.js?v=61d51eef"></script>
 <script src="js/mini.js?v=28719bc3"></script>
