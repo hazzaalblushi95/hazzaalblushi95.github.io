@@ -906,15 +906,6 @@ html[data-theme="dark"] .mini-bar{background:#14140F;border-color:rgba(255,255,2
 .foot-admin:hover,.foot-admin:focus-visible{opacity:.9}
 
 /* player inside the cover slot (added, never overrides existing card rules) */
-.m-slot{position:relative;display:block}
-.m-slot>.m-poster{display:block;width:100%;height:auto;margin:0}
-.m-slot>.m-stage{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(10,10,9,.94);border-radius:14px;overflow:hidden}
-.m-slot>.m-stage[hidden]{display:none}
-.m-slot>.m-stage video,.m-slot>.m-stage .yt-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
-.m-slot>.m-stage .mp-bar,.m-slot>.m-stage .mp-transport,.m-slot>.m-stage .mp-extras{position:relative;z-index:2}
-.m-slot>.m-stage .mp-transport{gap:2px;padding:4px 8px}
-.m-slot>.m-stage .mp-btn{width:34px;height:34px}
-.m-slot--bare{aspect-ratio:16/9;background:#0a0a09;border-radius:14px;overflow:hidden}
 
 /* long Latin brand name must show in full (EN/FR) without wrapping */
 @media(min-width:900px){
@@ -934,6 +925,15 @@ html[data-theme="dark"] .mini-bar{background:#14140F;border-color:rgba(255,255,2
 .tabs-arrow:disabled{opacity:.35;cursor:default}
 .kids-link{display:grid;gap:10px;text-decoration:none;color:inherit}
 .kids-card .m-acts{margin-block-start:0}
-.kids-thumb.m-slot>.m-stage{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(10,10,9,.94);border-radius:12px;overflow:hidden}
-.kids-thumb.m-slot>.m-stage[hidden]{display:none}
-.kids-thumb.m-slot>.m-stage video,.kids-thumb.m-slot>.m-stage .yt-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.kids-thumb
+/* player block opens below the cover, never on top of it */
+.m-stage{display:block;margin-block-start:10px}
+.m-stage[hidden]{display:none}
+.m-stage .yt-frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:var(--r-md);overflow:hidden;background:#000}
+.m-stage .yt-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+/* in-page fullscreen: the player must fill the screen and the video must fill the player */
+.card.is-fs{display:block;overflow:auto}
+.card.is-fs .m-stage{position:fixed;inset:0;margin:0;display:flex!important;flex-direction:column;justify-content:center;background:#000;z-index:10000}
+.card.is-fs .m-stage .mp,.card.is-fs .m-stage .mp-video,.card.is-fs .m-stage .mp-screen{width:100%;height:100%;max-height:none;aspect-ratio:auto}
+.card.is-fs .m-stage .mp-screen video{width:100%;height:100%;object-fit:contain}
+.card.is-fs .m-stage .yt-frame{width:100%;height:100%;aspect-ratio:auto;border-radius:0}
