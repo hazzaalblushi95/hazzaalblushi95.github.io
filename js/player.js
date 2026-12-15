@@ -86,7 +86,7 @@
   function buildActions(card, data, onPlay) {
     var liked = likes().indexOf(data.id) >= 0;
     var row = document.createElement('div');
-    row.className = 'm-acts';
+    row.className = 'm-acts acts';
     row.innerHTML =
       '<button class="m-act m-play" type="button"' + (data.kind === 'none' ? ' disabled' : '') + '>' + ICON.play + '<span></span></button>' +
       '<button class="m-act m-dl" type="button"' + (data.src ? '' : ' disabled') + '>' + ICON.dl + '<span></span></button>' +
@@ -230,7 +230,7 @@
       src: card.dataset.src || '',
       yt: card.dataset.yt || '',
       poster: card.dataset.poster || '',
-      title: (card.querySelector('.m-title') || {}).textContent || '',
+      title: (card.querySelector('.m-title') || card.querySelector('.kids-name') || {}).textContent || '',
       sources: []
     };
 
@@ -284,6 +284,9 @@
       slot.className = 'm-slot';
       poster.parentNode.insertBefore(slot, poster);
       slot.appendChild(poster);
+    } else if (card.querySelector('.kids-thumb')) {
+      slot = card.querySelector('.kids-thumb');
+      slot.classList.add('m-slot');
     } else if (data.kind === 'video' || data.kind === 'yt') {
       slot = document.createElement('div');
       slot.className = 'm-slot m-slot--bare';
@@ -639,9 +642,9 @@
   }
 
   function boot() {
-    document.querySelectorAll('.media').forEach(initCard);
+    document.querySelectorAll('.media, .kids-card').forEach(initCard);
     document.addEventListener('langchange', function () {
-      document.querySelectorAll('.media').forEach(function (card) {
+      document.querySelectorAll('.media, .kids-card').forEach(function (card) {
         var p = card.querySelector('.m-play span');
         if (p) p.textContent = t('ui.play', 'تشغيل');
         var d = card.querySelector('.m-dl span');
