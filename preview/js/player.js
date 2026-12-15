@@ -249,7 +249,7 @@
 
     /* direct path: play through the global #audio element so playback survives navigation */
     var gAudio = document.getElementById('audio');
-    if (gAudio && data.kind !== 'yt') {
+    if (gAudio && data.kind !== 'yt' && data.kind !== 'video') {
       actions.playBtn.addEventListener('click', function (e) {
         e.preventDefault();
         e.stopImmediatePropagation();
