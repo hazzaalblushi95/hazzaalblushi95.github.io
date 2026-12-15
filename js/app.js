@@ -699,51 +699,6 @@
   paintNotif();
 })();
 
-/* ---------- soft navigation: keeps the audio player alive across pages ---------- */
-(function () {
-  if (!window.fetch || !window.DOMParser || !history.pushState) return;
-  function isInternal(a) {
-    if (!a || a.target || a.hasAttribute('download')) return false;
-    if (a.origin !== location.origin) return false;
-    var p = a.pathname;
-    if (!/\.html?$/.test(p) && p !== '/') return false;
-    if (/admin\.html$/.test(p)) return false;
-    return true;
-  }
-  function swap(html, url, push) {
-    var doc = new DOMParser().parseFromString(html, 'text/html');
-    var nm = doc.querySelector('main'), om = document.querySelector('main');
-    if (!nm || !om) { location.href = url; return; }
-    om.querySelectorAll('video, audio').forEach(function (el) { try { el.pause(); } catch (e) {} });
-    om.replaceWith(document.adoptNode(nm));
-    if (doc.title) document.title = doc.title;
-    document.body.setAttribute('data-title', doc.body.getAttribute('data-title') || '');
-    var path = url.split('#')[0].replace(location.origin, '');
-    document.querySelectorAll('a[href$=".html"]').forEach(function (l) {
-      var h = l.getAttribute('href') || '';
-      if (h.indexOf('http') === 0) return;
-      var on = h.replace(/^\.\//, '') === path.replace(/^\//, '');
-      l.classList.toggle('is-active', on);
-      if (on) l.setAttribute('aria-current', 'page'); else l.removeAttribute('aria-current');
-    });
-    document.querySelectorAll('.rv').forEach(function (e) { e.classList.add('in'); });
-    if (push) history.pushState({ soft: 1 }, '', url);
-    window.scrollTo(0, 0);
-  }
-  function go(url, push) {
-    document.documentElement.classList.add('is-loading');
-    fetch(url, { cache: 'no-store', credentials: 'same-origin' })
-      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
-      .then(function (t) { swap(t, url, push); })
-      .catch(function () { location.href = url; })
-      .then(function () { document.documentElement.classList.remove('is-loading'); });
-  }
-  document.addEventListener('click', function (e) {
-    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
-    if (!isInternal(a)) return;
-    e.preventDefault();
-    go(a.href, true);
-  });
-  window.addEventListener('popstate', function () { go(location.href, false); });
-})();
+/* ---------- v6: soft navigation removed — it swapped <main> without re-running
+   player.js/tab bindings, which left every card without its action buttons and the
+   tabs and filters dead. Every link is a normal page load again. ---------- */
