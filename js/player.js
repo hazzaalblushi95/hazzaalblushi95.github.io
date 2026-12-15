@@ -91,7 +91,6 @@
       '<button class="m-act m-play" type="button"' + (data.kind === 'none' ? ' disabled' : '') + '>' + ICON.play + '<span></span></button>' +
       '<button class="m-act m-dl" type="button"' + (data.src ? '' : ' disabled') + '>' + ICON.dl + '<span></span></button>' +
       '<button class="m-act m-like" type="button" aria-pressed="' + liked + '">' + (liked ? ICON.likeOn : ICON.like) + '<span></span></button>' +
-      '<button class="m-act m-copy-row" type="button">' + ICON.copy + '<span></span></button>' +
       '<div class="m-more-wrap">' +
         '<button class="m-act m-more" type="button" aria-haspopup="true" aria-expanded="false" aria-label="more">' + ICON.more + '</button>' +
         '<div class="m-menu" hidden><button class="m-copy" type="button">' + ICON.copy + '<span></span></button></div>' +
@@ -108,11 +107,6 @@
     dlBtn.querySelector('span').textContent = t('ui.download', 'تحميل');
     likeBtn.querySelector('span').textContent = t('ui.like', 'لايك');
     copyBtn.querySelector('span').textContent = t('ui.copy_link', 'نسخ الرابط');
-    var copyRow = row.querySelector('.m-copy-row');
-    if (copyRow) {
-      copyRow.querySelector('span').textContent = t('ui.copy_link', 'نسخ الرابط');
-      copyRow.setAttribute('aria-label', t('ui.copy_link', 'نسخ الرابط'));
-    }
 
     if (data.kind !== 'yt') playBtn.addEventListener('click', function (e) { e.stopPropagation(); onPlay(); });
     dlBtn.addEventListener('click', function (e) {
@@ -136,7 +130,6 @@
       menu.hidden = !on;
       moreBtn.setAttribute('aria-expanded', String(on));
     });
-    if (copyRow) copyRow.addEventListener('click', function (e) { e.stopPropagation(); copyLink(); });
     function copyLink() {
       var url = location.origin + location.pathname + '#' + data.id;
       menu.hidden = true;
