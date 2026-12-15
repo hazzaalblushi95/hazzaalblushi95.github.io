@@ -878,10 +878,16 @@ html[data-theme="dark"] .kids-card .m-stats .st-k{color:#FF6B62}
   .m-more-wrap{flex:0 0 40px}
   .m-more-wrap .m-act{width:40px}
 }
+@media(max-width:400px){
+  .m-act{padding:0 8px;font-size:12.5px;gap:5px}
+  .m-act svg{width:15px;height:15px}
+}
 @media(max-width:360px){
-  .m-act span{display:none}
-  .m-act{padding:0;flex:0 0 44px;width:44px}
-  .m-play,.m-dl,.m-like{width:44px}
+  .m-acts{gap:5px}
+  .m-act{padding:0 7px;font-size:12px;gap:4px;min-height:40px}
+  .m-act svg{width:14px;height:14px}
+  .m-more-wrap{flex:0 0 36px}
+  .m-more-wrap .m-act{width:36px;padding:0}
 }
 /* mini player */
 .mini-bar{position:fixed;inset-inline:10px;inset-block-end:10px;z-index:70;display:none;align-items:center;gap:10px;padding:9px 12px;border-radius:16px;background:var(--paper);border:1px solid var(--line);box-shadow:0 12px 30px -18px rgba(13,13,13,.55)}
