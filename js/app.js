@@ -616,8 +616,20 @@
     }).then(function () { paintNotif(); ensureSub(); }, function () { paintNotif(); });
   }
   if (notifBtns.length) {
+    /* one-time cleanup: drop the old caching service worker + its caches so nobody
+       keeps seeing a stale HTML/CSS mix. Runs once per browser. */
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js').catch(function () {});
+      try {
+        if (!localStorage.getItem('hazza-sw-off')) {
+          navigator.serviceWorker.getRegistrations().then(function (rs) {
+            rs.forEach(function (r) { r.unregister(); });
+            localStorage.setItem('hazza-sw-off', '1');
+          }).catch(function () {});
+          if (window.caches && caches.keys) {
+            caches.keys().then(function (ks) { ks.forEach(function (k) { caches.delete(k); }); }).catch(function () {});
+          }
+        }
+      } catch (e) {}
     }
     notifBtns.forEach(function (btn) {
       btn.addEventListener('click', function () {
