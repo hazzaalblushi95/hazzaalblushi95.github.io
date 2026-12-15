@@ -804,6 +804,20 @@ html[data-theme="dark"] .notif-pill{background:#FFFFFF;color:#111110;border-colo
 .notif-cta[data-state="on"]{border-style:solid;border-color:#E5352C;color:#E5352C}
 .notif-cta[data-state="blocked"],.notif-cta[data-state="unsupported"]{opacity:.55;cursor:not-allowed}
 
+/* year filter chips */
+.year-bar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.year-chip{font:inherit;font-size:.86rem;font-weight:600;padding:7px 14px;border-radius:999px;border:1px solid #14120F;background:transparent;color:inherit;cursor:pointer;transition:background .2s,color .2s}
+.year-chip:hover{background:rgba(20,18,15,.06)}
+.year-chip.is-on{background:#14120F;color:#fff}
+html[data-theme="dark"] .year-chip{border-color:#EDE7DC}
+html[data-theme="dark"] .year-chip:hover{background:rgba(255,255,255,.08)}
+html[data-theme="dark"] .year-chip.is-on{background:#EDE7DC;color:#111110}
+/* bio block */
+.bio h3{font-size:1.12rem;margin:26px 0 8px}
+.bio p{line-height:1.95}
+.bio-list{margin:10px 0 0;padding-inline-start:1.35em;display:grid;gap:7px}
+.bio-list li{line-height:1.7}
+
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
@@ -2810,6 +2824,24 @@ OneSignalDeferred.push(async function (OneSignal) {
       if (img.complete) mark(); else img.addEventListener('load', mark);
     });
   })();
+
+  /* ---------------- year filter ---------------- */
+  [].slice.call(document.querySelectorAll('[data-year-bar]')).forEach(function (bar) {
+    var panel = document.getElementById(bar.getAttribute('data-year-bar'));
+    if (!panel) return;
+    bar.addEventListener('click', function (e) {
+      var btn = e.target.closest('[data-year-btn]');
+      if (!btn) return;
+      var y = btn.getAttribute('data-year-btn');
+      [].slice.call(bar.querySelectorAll('[data-year-btn]')).forEach(function (x) {
+        x.classList.toggle('is-on', x === btn);
+      });
+      [].slice.call(panel.querySelectorAll('.card.media--yt')).forEach(function (card) {
+        var cy = card.getAttribute('data-year') || '';
+        card.style.display = (y === 'all' || cy === y) ? '' : 'none';
+      });
+    });
+  });
 
   /* ---------------- notifications ---------------- */
   var notifBtns = [].slice.call(document.querySelectorAll('[data-notif]'));
