@@ -732,6 +732,9 @@ body.modal-open{overflow:hidden}
 .admin-token-row .field-input{flex:1 1 240px}
 .card.media--pub{text-decoration:none;color:inherit}
 
+.modal-google{display:flex;justify-content:center;margin-block-end:12px;min-height:44px}
+.modal-google > div{max-width:100%}
+.user-av{background-size:cover;background-position:center}
 /* ---- google soon + notifications pill ---- */
 .modal-opt.is-soon{opacity:.62;cursor:not-allowed}
 .soon-tag{margin-inline-start:8px;font-size:.72rem;line-height:1;padding:4px 10px;border-radius:999px;border:1px solid rgba(17,17,16,.16);color:rgba(17,17,16,.6);background:rgba(17,17,16,.045);flex:none}
@@ -875,16 +878,12 @@ html[data-theme="dark"] .notif-pill{background:#FFFFFF;color:#111110;border-colo
     <button class="modal-x" type="button" data-login-close aria-label="close">&times;</button>
     <h3 class="modal-title" id="login-title" data-i18n="ui.login_title">الدخول</h3>
     <p class="modal-sub" data-i18n="ui.login_sub">سجّل الدخول عشان تحفظ تلاواتك المفضلة وإعداداتك على الجهاز.</p>
-    <button class="modal-opt modal-opt--main is-soon" type="button" data-login-google disabled aria-disabled="true">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.3-.2-1.9H12v3.7h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3Z"/><path fill="#34A853" d="M12 22c2.7 0 5-1 6.6-2.5l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.7-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.4 13.9a6 6 0 0 1 0-3.8V7.5H3.1a10 10 0 0 0 0 9l3.3-2.6Z"/><path fill="#EA4335" d="M12 6c1.5 0 2.8.5 3.8 1.5l2.8-2.8A10 10 0 0 0 3.1 7.5l3.3 2.6C7.2 7.7 9.4 6 12 6Z"/></svg>
-      <span data-i18n="ui.login_google">تسجيل الدخول بجوجل</span>
-      <span class="soon-tag" data-i18n="ui.soon">قريبًا</span>
-    </button>
+    <div class="modal-google" data-google-btn></div>
     <button class="modal-opt" type="button" data-login-guest>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.9-3.4 3.6-5.2 7-5.2s6.1 1.8 7 5.2"/></svg>
       <span data-i18n="ui.login_guest">الدخول كزائر</span>
     </button>
-    <p class="modal-note" data-i18n="ui.login_note">جوجل هيتفعّل لاحقًا — دلوقتي الدخول بيتم على الجهاز بس.</p>
+    <p class="modal-note" data-i18n="ui.login_note">الدخول بيتم على الجهاز بس — بنحفظ اسمك وصورتك فقط.</p>
   </div>
 </div>
 <div class="modal" id="notif-help" hidden>
@@ -2230,7 +2229,10 @@ OneSignalDeferred.push(async function (OneSignal) {
     var avEl = userChip.querySelector('.user-av');
     var label = a.kind === 'guest' ? t('ui.guest') : (a.name || t('ui.login'));
     if (nameEl) nameEl.textContent = label;
-    if (avEl) avEl.textContent = (label || '?').trim().charAt(0);
+    if (avEl) {
+      if (a.picture) { avEl.style.backgroundImage = 'url("' + a.picture + '")'; avEl.textContent = ''; }
+      else { avEl.style.backgroundImage = ''; avEl.textContent = (label || '?').trim().charAt(0); }
+    }
     var out = userChip.querySelector('[data-logout]');
     if (out) out.setAttribute('aria-label', t('ui.logout'));
   }
@@ -2247,6 +2249,43 @@ OneSignalDeferred.push(async function (OneSignal) {
       paintAuth(); closeModal();
     });
   });
+  /* ---------------- Google Sign-In ---------------- */
+  var GOOGLE_CLIENT_ID = '438467287872-5uvfhdm2300tl5jolkvnqqku7ohsc1vb.apps.googleusercontent.com';
+  function decodeJwt(token) {
+    try {
+      var part = (token || '').split('.')[1] || '';
+      var b64 = part.replace(/-/g, '+').replace(/_/g, '/');
+      while (b64.length % 4) b64 += '=';
+      var json = decodeURIComponent(escape(window.atob(b64)));
+      return JSON.parse(json);
+    } catch (e) { return null; }
+  }
+  window.__onGoogleCredential = function (resp) {
+    var d = decodeJwt(resp && resp.credential);
+    if (!d) return;
+    authSet({ kind: 'google', name: d.name || d.email, email: d.email || '', picture: d.picture || '', at: Date.now() });
+    paintAuth();
+    closeModal();
+  };
+  (function loadGoogleSignIn() {
+    var mount = document.querySelector('[data-google-btn]');
+    if (!mount) return;
+    var sc = document.createElement('script');
+    sc.src = 'https://accounts.google.com/gsi/client';
+    sc.async = true;
+    sc.defer = true;
+    sc.onload = function () {
+      try {
+        google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: window.__onGoogleCredential, auto_select: false });
+        google.accounts.id.renderButton(mount, {
+          type: 'standard', theme: 'outline', size: 'large', shape: 'pill',
+          text: 'signin_with', logo_alignment: 'center', locale: 'ar', width: 300
+        });
+      } catch (e) {}
+    };
+    document.head.appendChild(sc);
+  })();
+
   document.querySelectorAll('[data-login-guest]').forEach(function (b) {
     b.addEventListener('click', function () {
       authSet({ kind: 'guest', name: t('ui.guest'), at: Date.now() });
