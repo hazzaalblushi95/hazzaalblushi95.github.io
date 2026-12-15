@@ -271,7 +271,16 @@
     else card.appendChild(actions.row);
 
     var stage = buildStage(card, data);
-    card.appendChild(stage);
+    /* put the player in the cover slot itself (no second poster block below) */
+    var poster = card.querySelector('.m-poster');
+    var slot = null;
+    if (poster && poster.parentNode) {
+      slot = document.createElement('div');
+      slot.className = 'm-slot';
+      poster.parentNode.insertBefore(slot, poster);
+      slot.appendChild(poster);
+    }
+    (slot || card).appendChild(stage);
 
     if (data.kind === 'yt') {
       var frame = stage.querySelector('.yt-frame');
