@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+
 <title>هزاع البلوشي — مناجاة</title>
 <meta name="description" content="من ولاية لوى في سلطنة عُمان إلى مسامع العالم. تلاوات خاشعة، وحسابات رسمية، وكل جديد في مكان واحد.">
 <meta name="theme-color" content="#F6F4EE">
@@ -919,6 +920,9 @@ html[data-theme="dark"] .mini-bar{background:#14140F;border-color:rgba(255,255,2
 .mini-close:hover{background:var(--line-soft);color:var(--ink)}
 @media(max-width:400px){.mini-range{max-width:90px}}
 
+.foot-admin{color:var(--muted);text-decoration:none;font-size:12px;opacity:.35;margin-inline-start:6px}
+.foot-admin:hover,.foot-admin:focus-visible{opacity:.9}
+
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
@@ -1025,10 +1029,11 @@ html[data-theme="dark"] .mini-bar{background:#14140F;border-color:rgba(255,255,2
     <div class="footer-bottom">
       <span>© 2026 <span data-i18n="site.name">هزاع البلوشي</span> · <span data-i18n="ui.rights">جميع الحقوق محفوظة</span></span>
       <span class="en">hazzaalblushi95</span>
+      <a class="foot-admin" href="admin.html" rel="nofollow" aria-label="لوحة النشر" title="لوحة النشر">·</a>
     </div>
     <p class="foot-visits"><span data-i18n="ui.visits_pre">زار هذا الموقع نحو أكثر من</span> <b class="num" data-visits>—</b> <span data-i18n="ui.visits_post">زائر</span></p>
     <p class="foot-visits"><span data-i18n="ui.listens_total">إجمالي الاستماعات لكل التلاوات:</span> <b class="num" data-listens-total>—</b></p>
-    <p class="foot-build">آخر تحديث: <span class="num">2026-12-15 14:14</span></p>
+    <p class="foot-build">آخر تحديث: <span class="num">2026-12-15 14:21</span></p>
   </div>
 </footer>
 <div class="modal" id="login-modal" hidden>
@@ -2429,6 +2434,61 @@ OneSignalDeferred.push(async function (OneSignal) {
     return gh(path, { method: 'PUT', body: JSON.stringify(body) });
   }
 
+  var GIT = 'https://api.github.com/repos/' + OWNER + '/' + REPO + '/git/';
+  var MAX_UPLOAD = 95 * 1024 * 1024; /* GitHub hard limit is 100MB per file */
+
+  function ghGit(path, opts) {
+    opts = opts || {};
+    opts.headers = Object.assign({
+      'Authorization': 'Bearer ' + tok(),
+      'Accept': 'application/vnd.github+json',
+      'X-GitHub-Api-Version': '2022-11-28'
+    }, opts.headers || {});
+    return fetch(GIT + path, opts).then(function (r) {
+      if (!r.ok) return r.text().then(function (t) { throw new Error(r.status + ' ' + t.slice(0, 180)); });
+      return r.json();
+    });
+  }
+
+  /* Upload one file through the Git Data API (blob -> tree -> commit -> ref).
+     Works for any file size GitHub accepts, unlike the Contents API. */
+  function uploadBlob(path, file, message) {
+    return file.arrayBuffer().then(function (buf) {
+      return ghGit('blobs', {
+        method: 'POST',
+        body: JSON.stringify({ content: b64buf(buf), encoding: 'base64' })
+      });
+    }).then(function (blob) {
+      return ghGit('ref/heads/' + BRANCH).then(function (ref) {
+        return ghGit('commits/' + ref.object.sha).then(function (commit) {
+          return ghGit('trees', {
+            method: 'POST',
+            body: JSON.stringify({
+              base_tree: commit.tree.sha,
+              tree: [{ path: path, mode: '100644', type: 'blob', sha: blob.sha }]
+            })
+          });
+        }).then(function (tree) {
+          return ghGit('commits', {
+            method: 'POST',
+            body: JSON.stringify({ message: message, tree: tree.sha, parents: [ref.object.sha] })
+          });
+        }).then(function (newCommit) {
+          return ghGit('refs/heads/' + BRANCH, {
+            method: 'PATCH',
+            body: JSON.stringify({ sha: newCommit.sha, force: false })
+          });
+        });
+      });
+    });
+  }
+
+  function human(bytes) {
+    if (bytes >= 1048576) return (bytes / 1048576).toFixed(1) + ' MB';
+    if (bytes >= 1024) return Math.round(bytes / 1024) + ' KB';
+    return bytes + ' B';
+  }
+
   function readItems() {
     return gh(ITEMS + '?ref=' + BRANCH).then(function (f) {
       if (!f) return { items: [], sha: null };
@@ -2451,49 +2511,80 @@ OneSignalDeferred.push(async function (OneSignal) {
       desc: (fd.get('desc') || '').trim(),
       section: fd.get('section') || 'visual',
       surah: fd.get('surah') ? Number(fd.get('surah')) : null,
+      hijri: (fd.get('hijri') || '').trim(),
       video_url: (fd.get('video_url') || '').trim(),
+      media_path: '',
+      media_type: '',
       cover_path: '',
       created_at: new Date().toISOString()
     };
     if (!item.title_ar) { status('العنوان العربي مطلوب.', true); return Promise.reject(new Error('title')); }
 
-    status('بنرفع الغلاف…');
+    var base = slug(item.title_en || item.title_ar);
     var coverInput = form.querySelector('#cover-input');
     var coverFile = coverInput && coverInput.files && coverInput.files[0];
-    var coverStep = Promise.resolve(null);
+    var mediaInput = form.querySelector('#media-input');
+    var mediaFile = mediaInput && mediaInput.files && mediaInput.files[0];
+
+    /* routing: video link wins, then uploaded file, then nothing */
+    var isYT = /youtu\.?be/.test(item.video_url);
+
+    if (mediaFile && !isYT) {
+      if (mediaFile.size > MAX_UPLOAD) {
+        status('الملف ' + human(mediaFile.size) + ' أكبر من 100 ميجا، مش هينفع يترفع على GitHub. حط لينك مباشر للملف في خانة اللينك المباشر.', true);
+        return Promise.reject(new Error('too big'));
+      }
+      var mExt = (mediaFile.name.split('.').pop() || '').toLowerCase();
+      item.media_path = 'assets/uploads/' + base + '.' + mExt;
+      item.media_type = mediaFile.type || (mExt === 'mp3' ? 'audio/mpeg' : 'video/mp4');
+    }
+
+    var steps = [];
+
     if (coverFile) {
       var ext = (coverFile.name.split('.').pop() || 'jpg').toLowerCase();
-      var path = 'assets/covers/' + Date.now() + '-' + slug(item.title_en || item.title_ar) + '.' + ext;
-      coverStep = coverFile.arrayBuffer().then(function (buf) {
-        return putFile(path, b64buf(buf), 'cover: ' + (item.title_en || item.title_ar));
-      }).then(function () {
-        item.cover_path = path;
-        return path;
+      var cpath = 'assets/uploads/' + base + '-cover.' + ext;
+      item.cover_path = cpath;
+      steps.push(function () {
+        status('بنرفع الغلاف…');
+        return uploadBlob(cpath, coverFile, 'cover: ' + (item.title_en || item.title_ar));
       });
     }
 
-    return coverStep.then(function () {
-      status('بنحدّث data/items.json…');
-      return readItems();
-    }).then(function (cur) {
-      var list = cur.items.concat([item]);
-      var payload = JSON.stringify(list, null, 2);
-      return putFile(ITEMS, b64(payload), 'publish: ' + (item.title_en || item.title_ar), cur.sha);
-    }).then(function () {
-      status('تم النشر ✓ الصفحة هتتحدث خلال دقيقة.');
-      form.reset();
-      var prev = document.getElementById('cover-preview');
-      var drop = document.getElementById('cover-drop');
-      if (prev) { prev.hidden = true; prev.removeAttribute('src'); }
-      if (drop) drop.classList.remove('has-img');
-      return item;
-    }).catch(function (e) {
-      status('فشل النشر: ' + e.message, true);
-      throw e;
-    });
+    if (item.media_path) {
+      steps.push(function () {
+        status('بنرفع ' + mediaFile.name + ' (' + human(mediaFile.size) + ')…');
+        return uploadBlob(item.media_path, mediaFile, 'media: ' + (item.title_en || item.title_ar));
+      });
+    }
+
+    return steps.reduce(function (p, fn) { return p.then(fn); }, Promise.resolve())
+      .then(function () {
+        status('بنحدّث data/items.json…');
+        return readItems();
+      })
+      .then(function (cur) {
+        var list = cur.items.concat([item]);
+        var payload = JSON.stringify(list, null, 2);
+        return putFile(ITEMS, b64(payload), 'publish: ' + (item.title_en || item.title_ar), cur.sha);
+      })
+      .then(function () {
+        status('تم النشر ✓ ' + (item.media_path || item.cover_path || '') + ' — الصفحة هتتحدث خلال دقيقة.');
+        form.reset();
+        var prev = document.getElementById('cover-preview');
+        var drop = document.getElementById('cover-drop');
+        if (prev) { prev.hidden = true; prev.removeAttribute('src'); }
+        if (drop) drop.classList.remove('has-img');
+        return item;
+      })
+      .catch(function (e) {
+        if (e && e.message === 'too big') throw e;
+        status('فشل النشر: ' + e.message, true);
+        throw e;
+      });
   }
 
-  window.HazzaPublish = { publish: publish, token: tok, setToken: setTok };
+  window.HazzaPublish = { publish: publish, token: tok, setToken: setTok, human: human, MAX_UPLOAD: MAX_UPLOAD };
 })();
 
 </script>
@@ -2866,10 +2957,28 @@ OneSignalDeferred.push(async function (OneSignal) {
   var pubForm = document.getElementById('publish-form');
   if (gate || pubForm) {
     var paintGate = function () {
-      var a = authGet();
-      if (gate) gate.hidden = !!a;
-      if (pubForm) pubForm.hidden = !a;
+      /* the GitHub token is the only gate now: show the form straight away */
+      if (gate) gate.hidden = true;
+      if (pubForm) pubForm.hidden = false;
     };
+
+    /* show file size + destination path before uploading */
+    var mediaInput = document.getElementById('media-input');
+    var mediaInfo = document.getElementById('media-info');
+    if (mediaInput && mediaInfo) {
+      mediaInput.addEventListener('change', function () {
+        var f = mediaInput.files && mediaInput.files[0];
+        if (!f) { mediaInfo.textContent = ''; return; }
+        var mb = (f.size / 1048576).toFixed(1);
+        var t = f.name + ' — ' + mb + ' MB';
+        if (f.size > 95 * 1024 * 1024) {
+          t += ' — أكبر من ١٠٠ ميجا: ارفعه على يوتيوب وحط اللينك فوق.';
+        } else {
+          t += ' — هيتحمّل على assets/uploads/';
+        }
+        mediaInfo.textContent = t;
+      });
+    }
     paintGate();
     document.addEventListener('click', function () { setTimeout(paintGate, 0); });
     var coverInput = document.getElementById('cover-input');
