@@ -3794,12 +3794,11 @@ OneSignalDeferred.push(async function (OneSignal) {
     for (var i = 0; i < cards.length; i++) {
       var card = cards[i], id = card.getAttribute('data-id');
       var l = counts.listen[id] || 0, k = counts.likes[id] || 0;
-      if (!l && !k) continue;
       var host = card.querySelector('.m-sub') || card.querySelector('.m-head');
       if (!host) continue;
       var el = card.querySelector('.m-stats');
       if (!el) { el = document.createElement('span'); el.className = 'm-stats'; host.appendChild(el); }
-      el.textContent = (l ? '▶ ' + fmt(l) : '') + (l && k ? ' · ' : '') + (k ? '♥ ' + fmt(k) : '');
+      el.textContent = '▶ ' + fmt(l) + ' · ♥ ' + fmt(k);
     }
     var v = document.querySelector('[data-visits]');
     if (v) v.textContent = fmt(counts.visits);
