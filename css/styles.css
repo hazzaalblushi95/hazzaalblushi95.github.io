@@ -868,7 +868,7 @@ html[data-theme="dark"] .kids-card .m-stats .st-k{color:#FF6B62}
 .footer .foot-build{margin:6px 0 0;font-size:11.5px;color:var(--muted);opacity:.75;letter-spacing:.02em}
 /* actions row: never wrap, buttons shrink instead */
 .m-acts{flex-wrap:nowrap;gap:8px}
-.m-act{flex:1 1 auto;min-width:0}
+.m-act{flex:0 0 auto;min-width:0}
 .m-act span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .m-more-wrap{flex:0 0 44px;margin-inline-start:0}
 .m-more-wrap .m-act{width:44px;padding:0}
@@ -898,3 +898,13 @@ html[data-theme="dark"] .mini-bar{background:#14140F;border-color:rgba(255,255,2
 
 .foot-admin{color:var(--muted);text-decoration:none;font-size:12px;opacity:.35;margin-inline-start:6px}
 .foot-admin:hover,.foot-admin:focus-visible{opacity:.9}
+
+/* player inside the cover slot (added, never overrides existing card rules) */
+.m-slot{position:relative;display:block}
+.m-slot>.m-poster{display:block;width:100%;height:auto;margin:0}
+.m-slot>.m-stage{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(10,10,9,.94);border-radius:14px;overflow:hidden}
+.m-slot>.m-stage[hidden]{display:none}
+.m-slot>.m-stage video,.m-slot>.m-stage .yt-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+.m-slot>.m-stage .mp-bar,.m-slot>.m-stage .mp-transport,.m-slot>.m-stage .mp-extras{position:relative;z-index:2}
+.m-slot>.m-stage .mp-transport{gap:2px;padding:4px 8px}
+.m-slot>.m-stage .mp-btn{width:34px;height:34px}
