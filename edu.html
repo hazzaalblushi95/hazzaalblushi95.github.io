@@ -851,7 +851,7 @@ html[data-theme="dark"] .bio-num{background:var(--gold);color:#0D0D0D}
 .bio-meta{flex:0 0 auto;color:var(--muted);font-size:.86em;display:inline-flex;align-items:center;gap:4px}
 .bio-meta svg{width:13px;height:13px;flex:none;opacity:.7}
 .bio-regions{display:grid;gap:18px 22px;margin-block-start:18px}
-@media(min-width:700px){.bio-regions{grid-template-columns:1fr 1fr}}
+@media(min-width:700px){.bio-regions{grid-template-columns:1fr}}
 .bio-region-label{display:block;font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--muted);margin-block-end:8px}
 .bio-chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .bio-chips li{background:var(--cream);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13.5px;color:var(--ink-soft)}
@@ -859,8 +859,8 @@ html[data-theme="dark"] .bio-chips li{background:rgba(255,255,255,.07);border-co
 .foot-visits{font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
 .foot-visits b{font-weight:600;color:var(--ink)}
 /* flags grid */
-.bio-flaggrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:10px}
-@media(min-width:900px){.bio-flaggrid{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}}
+.bio-flaggrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+@media(min-width:900px){.bio-flaggrid{grid-template-columns:repeat(7,minmax(0,1fr))}}
 .bio-flaggrid .fl{display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;padding:10px 6px;background:var(--cream);border:1px solid var(--line);border-radius:12px}
 html[data-theme="dark"] .bio-flaggrid .fl{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.13)}
 .bio-flaggrid img{width:28px;height:20px;object-fit:cover;border-radius:3px;box-shadow:0 0 0 1px rgba(13,13,13,.10),0 1px 3px rgba(13,13,13,.14);background:#fff;flex:none}
@@ -3681,12 +3681,11 @@ OneSignalDeferred.push(async function (OneSignal) {
     for (var i = 0; i < cards.length; i++) {
       var card = cards[i], id = card.getAttribute('data-id');
       var l = counts.listen[id] || 0, k = counts.likes[id] || 0;
-      if (!l && !k) continue;
       var host = card.querySelector('.m-sub') || card.querySelector('.m-head');
       if (!host) continue;
       var el = card.querySelector('.m-stats');
       if (!el) { el = document.createElement('span'); el.className = 'm-stats'; host.appendChild(el); }
-      el.textContent = (l ? '▶ ' + fmt(l) : '') + (l && k ? ' · ' : '') + (k ? '♥ ' + fmt(k) : '');
+      el.textContent = '▶ ' + fmt(l) + ' · ♥ ' + fmt(k);
     }
     var v = document.querySelector('[data-visits]');
     if (v) v.textContent = fmt(counts.visits);
