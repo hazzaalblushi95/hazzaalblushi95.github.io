@@ -739,6 +739,10 @@ html[data-theme="dark"] .notif-pill{background:#FFFFFF;color:#111110;border-colo
 @keyframes bell-swing{0%,54%,100%{transform:rotate(0)}62%{transform:rotate(12deg)}71%{transform:rotate(-10deg)}80%{transform:rotate(7deg)}89%{transform:rotate(-4deg)}}
 @media (prefers-reduced-motion:reduce){[data-state="on"] .notif-ico::before,[data-state="on"] .notif-ico::after,[data-state="on"] .notif-ico svg{animation:none}}
 
+.notif-help-list{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:12px}
+.notif-help-list li{display:grid;gap:4px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.notif-help-list b{font-size:.9rem}
+.notif-help-list span{font-size:.86rem;line-height:1.6;color:var(--muted)}
 /* ---- hero notifications cta ---- */
 .notif-cta{display:inline-flex;align-items:center;gap:9px;padding:12px 18px;border-radius:999px;border:1px dashed var(--line);background:transparent;color:var(--ink);font:inherit;font-size:.9rem;cursor:pointer;transition:border-color .2s var(--ease),background .2s var(--ease)}
 .notif-cta svg{width:17px;height:17px}
@@ -880,6 +884,20 @@ html[data-theme="dark"] .notif-pill{background:#FFFFFF;color:#111110;border-colo
       <span data-i18n="ui.login_guest">الدخول كزائر</span>
     </button>
     <p class="modal-note" data-i18n="ui.login_note">جوجل هيتفعّل لاحقًا — دلوقتي الدخول بيتم على الجهاز بس.</p>
+  </div>
+</div>
+<div class="modal" id="notif-help" hidden>
+  <div class="modal-bg" data-notif-help-close></div>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="notif-help-title">
+    <button class="modal-x" type="button" data-notif-help-close aria-label="close">&times;</button>
+    <h3 class="modal-title" id="notif-help-title" data-i18n="ui.notif_help_title">الإشعارات محجوبة من المتصفح</h3>
+    <p class="modal-sub" data-i18n="ui.notif_help_sub">المتصفح مانع إذن الإشعارات لهذا الموقع. فعّلها من إعدادات الموقع وبعدها أعد تحميل الصفحة.</p>
+    <ul class="notif-help-list">
+      <li><b data-i18n="ui.notif_help_android_t">كروم على أندرويد</b><span data-i18n="ui.notif_help_android">اضغط أيقونة القفل (أو ⓘ) جنب عنوان الموقع، اختار «الأذونات»، بعدها «الإشعارات» واختار «السماح».</span></li>
+      <li><b data-i18n="ui.notif_help_ios_t">سفاري على آيفون وآيباد</b><span data-i18n="ui.notif_help_ios">من إعدادات الجهاز: الإشعارات ← سفاري ← السماح.</span></li>
+      <li><b data-i18n="ui.notif_help_desktop_t">على الكمبيوتر</b><span data-i18n="ui.notif_help_desktop">اضغط أيقونة الإعدادات جنب عنوان الموقع، اختار «إعدادات الموقع»، بعدها «الإشعارات» واختار «السماح».</span></li>
+    </ul>
+    <button class="modal-opt modal-opt--main" type="button" data-notif-reload data-i18n="ui.notif_retry">إعادة المحاولة</button>
   </div>
 </div>
 <div class="toast" role="status"></div>
@@ -1750,6 +1768,7 @@ window.MEDIA_MANIFEST = {
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
 window.OneSignalDeferred = window.OneSignalDeferred || [];
+window.__osReady = new Promise(function (res) { window.__osResolve = res; });
 OneSignalDeferred.push(async function (OneSignal) {
   await OneSignal.init({
     appId: "46d8487e-98da-43f3-a249-41e179507346",
@@ -1758,6 +1777,7 @@ OneSignalDeferred.push(async function (OneSignal) {
     serviceWorkerPath: "/preview/sw.js",
     serviceWorkerParam: { scope: "/preview/" }
   });
+  if (window.__osResolve) window.__osResolve(OneSignal);
 });
 </script>
 <script>
@@ -2279,7 +2299,24 @@ OneSignalDeferred.push(async function (OneSignal) {
 
   /* ---------------- notifications ---------------- */
   var notifBtns = [].slice.call(document.querySelectorAll('[data-notif]'));
-  var notifBtn = notifBtns[0];
+  var notifHelp = document.getElementById('notif-help');
+  function openNotifHelp() {
+    if (!notifHelp) return;
+    notifHelp.hidden = false;
+    document.documentElement.classList.add('modal-open');
+  }
+  function closeNotifHelp() {
+    if (!notifHelp) return;
+    notifHelp.hidden = true;
+    document.documentElement.classList.remove('modal-open');
+  }
+  if (notifHelp) {
+    [].slice.call(notifHelp.querySelectorAll('[data-notif-help-close]')).forEach(function (el) {
+      el.addEventListener('click', closeNotifHelp);
+    });
+    var reloadBtn = notifHelp.querySelector('[data-notif-reload]');
+    if (reloadBtn) reloadBtn.addEventListener('click', function () { location.reload(); });
+  }
   function paintNotif() {
     if (!notifBtns.length) return;
     notifBtns.forEach(function (btn) { paintOne(btn); });
@@ -2290,12 +2327,34 @@ OneSignalDeferred.push(async function (OneSignal) {
     if (!('Notification' in window) || !('serviceWorker' in navigator)) state = 'unsupported';
     else if (Notification.permission === 'granted') state = 'on';
     else if (Notification.permission === 'denied') state = 'blocked';
-    if (label) {
-      label.textContent = state === 'on' ? t('ui.notif_on', 'الإشعارات مفعّلة') : state === 'blocked' ? t('ui.notif_blocked', 'الإشعارات محجوبة')
-        : state === 'unsupported' ? t('ui.notif_unsupported', 'المتصفح لا يدعم الإشعارات') : t('ui.notif_off', 'فعّل الإشعارات');
-    }
+    var text = state === 'on' ? t('ui.notif_on', 'الإشعارات مفعّلة')
+      : state === 'blocked' ? t('ui.notif_blocked', 'الإشعارات محجوبة من المتصفح')
+      : state === 'unsupported' ? t('ui.notif_unsupported', 'المتصفح لا يدعم الإشعارات')
+      : t('ui.notif_off', 'فعّل الإشعارات');
+    if (label) label.textContent = text;
     notifBtn.setAttribute('data-state', state);
-    notifBtn.disabled = (state === 'blocked' || state === 'unsupported');
+    notifBtn.setAttribute('aria-label', text);
+    notifBtn.disabled = (state === 'unsupported');
+  }
+  function osReady(timeoutMs) {
+    if (!window.__osReady) return Promise.resolve(null);
+    return Promise.race([
+      window.__osReady,
+      new Promise(function (res) { setTimeout(function () { res(null); }, timeoutMs || 4000); })
+    ]);
+  }
+  function subscribeNow() {
+    var settle = function () { paintNotif(); setTimeout(paintNotif, 900); setTimeout(paintNotif, 2500); };
+    osReady(4000).then(function (OneSignal) {
+      if (!OneSignal) {
+        if ('Notification' in window) return Notification.requestPermission();
+        return null;
+      }
+      return OneSignal.Notifications.requestPermission().then(function (ok) {
+        if (!ok) return null;
+        return OneSignal.User.PushSubscription.optIn();
+      });
+    }).then(settle, settle);
   }
   if (notifBtns.length) {
     if ('serviceWorker' in navigator) {
@@ -2303,25 +2362,21 @@ OneSignalDeferred.push(async function (OneSignal) {
     }
     notifBtns.forEach(function (btn) {
       btn.addEventListener('click', function () {
-        if (window.OneSignalDeferred) {
-          window.OneSignalDeferred.push(async function (OneSignal) {
-            try {
-              await OneSignal.Notifications.requestPermission();
-              await OneSignal.User.PushSubscription.optIn();
-            } catch (e) {}
-            paintNotif();
-          });
-          setTimeout(paintNotif, 1200);
+        if (!('Notification' in window)) return;
+        var perm = Notification.permission;
+        if (perm === 'denied') { openNotifHelp(); return; }
+        if (perm === 'granted') {
+          osReady(4000).then(function (OneSignal) {
+            if (!OneSignal) return null;
+            return OneSignal.User.PushSubscription.optIn();
+          }).then(function () { paintNotif(); setTimeout(paintNotif, 900); }, function () {});
+          paintNotif();
           return;
         }
-        if (!('Notification' in window)) return;
-        Notification.requestPermission().then(function () { paintNotif(); });
+        subscribeNow();
       });
     });
   }
-  /* OneSignal hook: after the app is created, load their SDK here and call
-     OneSignal.push(function(){ OneSignal.registerForPushNotifications(); })
-     from the button handler above instead of Notification.requestPermission(). */
   paintAuth();
   paintNotif();
 
