@@ -419,9 +419,9 @@ html[data-theme="dark"] .badge{color:var(--gold)}
   .brand-mark{width:26px;height:26px}
 }
 @media(max-width:430px){
-  .header-in{gap:5px}
-  .header-actions{gap:4px}
-  .brand{font-size:13px;gap:6px}
+  .header-in{gap:4px}
+  .header-actions{gap:3px}
+  .brand{font-size:12.5px;gap:5px}
   .brand-mark{width:24px;height:24px}
   .brand .badge{width:14px;height:14px;vertical-align:-2px}
   .burger{width:32px;height:32px}
@@ -661,7 +661,7 @@ body.modal-open{overflow:hidden}
 .notif-btn{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--ink-soft);font:inherit;font-size:13px;font-weight:500;cursor:pointer}
 .notif-btn svg{width:16px;height:16px}
 .notif-btn:hover{border-color:var(--ink);color:var(--ink)}
-.notif-btn[data-state="on"]{border-color:var(--green);color:var(--green)}
+.notif-btn[data-state="on"]{border-color:#E5352C;color:#E5352C}
 .notif-btn[data-state="blocked"],.notif-btn[data-state="unsupported"]{opacity:.6;cursor:default}
 
 /* hidden must win over the flex display of chips/buttons */
@@ -739,6 +739,8 @@ body.modal-open{overflow:hidden}
 .notif-pill{display:inline-flex;align-items:center;gap:8px;padding:9px 15px;border-radius:999px;border:1px solid #111110;background:#111110;color:#FFFFFF;font:inherit;font-size:.84rem;font-weight:500;cursor:pointer;transition:background .2s var(--ease),color .2s var(--ease),border-color .2s var(--ease),opacity .2s var(--ease)}
 html[data-theme="dark"] .notif-pill{background:#FFFFFF;color:#111110;border-color:#FFFFFF}
 .notif-pill:hover{opacity:.88}
+.notif-pill[data-state="on"],html[data-theme="dark"] .notif-pill[data-state="on"]{background:#E5352C;border-color:#E5352C;color:#FFFFFF}
+.notif-pill[data-state="on"]:hover{opacity:.92}
 .notif-pill[data-state="blocked"],.notif-pill[data-state="unsupported"]{opacity:.5;cursor:not-allowed}
 @media (max-width:760px){.notif-pill [data-notif-label]{display:none}.notif-pill{padding:9px 11px}}
 
@@ -763,7 +765,7 @@ html[data-theme="dark"] .notif-pill{background:#FFFFFF;color:#111110;border-colo
 .notif-cta{display:inline-flex;align-items:center;gap:9px;padding:12px 18px;border-radius:999px;border:1px dashed var(--line);background:transparent;color:var(--ink);font:inherit;font-size:.9rem;cursor:pointer;transition:border-color .2s var(--ease),background .2s var(--ease)}
 .notif-cta svg{width:17px;height:17px}
 .notif-cta:hover{border-color:var(--ink);background:rgba(0,0,0,.03)}
-.notif-cta[data-state="on"]{border-style:solid;border-color:#1a7f37;color:#1a7f37}
+.notif-cta[data-state="on"]{border-style:solid;border-color:#E5352C;color:#E5352C}
 .notif-cta[data-state="blocked"],.notif-cta[data-state="unsupported"]{opacity:.55;cursor:not-allowed}
 
 </style>
