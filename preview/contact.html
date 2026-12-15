@@ -889,6 +889,23 @@ html[data-theme="dark"] .kids-card .m-stats .st-k{color:#FF6B62}
 .card .m-stats,.kids-card .m-stats{white-space:nowrap;min-width:0;overflow:hidden}
 .m-acts{min-width:0}
 .footer .foot-build{margin:6px 0 0;font-size:11.5px;color:var(--muted);opacity:.75;letter-spacing:.02em}
+/* actions row: never wrap, buttons shrink instead */
+.m-acts{flex-wrap:nowrap;gap:8px}
+.m-act{flex:1 1 auto;min-width:0}
+.m-act span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m-more-wrap{flex:0 0 44px;margin-inline-start:0}
+.m-more-wrap .m-act{width:44px;padding:0}
+@media(max-width:400px){
+  .m-acts{gap:6px}
+  .m-act{padding:0 10px;font-size:13px}
+  .m-more-wrap{flex:0 0 40px}
+  .m-more-wrap .m-act{width:40px}
+}
+@media(max-width:360px){
+  .m-act span{display:none}
+  .m-act{padding:0;flex:0 0 44px;width:44px}
+  .m-play,.m-dl,.m-like{width:44px}
+}
 
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -1076,7 +1093,7 @@ html[data-theme="dark"] .kids-card .m-stats .st-k{color:#FF6B62}
     </div>
     <p class="foot-visits"><span data-i18n="ui.visits_pre">زار هذا الموقع نحو أكثر من</span> <b class="num" data-visits>—</b> <span data-i18n="ui.visits_post">زائر</span></p>
     <p class="foot-visits"><span data-i18n="ui.listens_total">إجمالي الاستماعات لكل التلاوات:</span> <b class="num" data-listens-total>—</b></p>
-    <p class="foot-build">آخر تحديث: <span class="num">2026-12-15 14:06</span></p>
+    <p class="foot-build">آخر تحديث: <span class="num">2026-12-15 14:07</span></p>
   </div>
 </footer>
 <div class="modal" id="login-modal" hidden>
