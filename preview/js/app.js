@@ -132,6 +132,16 @@
     onScroll();
   }
 
+  /* ---------------- deep links to a tab (#panel-*) ---------------- */
+  function applyTabHash() {
+    var id = (location.hash || '').replace(/^#/, '');
+    if (!id) return;
+    var tab = document.querySelector('[role="tab"][aria-controls="' + id + '"]');
+    if (tab) tab.click();
+  }
+  addEventListener('hashchange', applyTabHash);
+  applyTabHash();
+
   /* ---------------- reveal ---------------- */
   if ('IntersectionObserver' in window) {
     var io = new IntersectionObserver(function (entries) {
