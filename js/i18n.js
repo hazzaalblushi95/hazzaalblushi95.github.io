@@ -429,6 +429,16 @@ window.I18N = {
 "en": "For kids",
 "fr": "Pour les enfants"
 },
+"ui.video_title": {
+"ar": "التلاوات المرئية",
+"en": "Video recitations",
+"fr": "Récitations vidéo"
+},
+"ui.video_sub": {
+"ar": "تلاوات مصوّرة كاملة بصوت الشيخ هزاع البلوشي.",
+"en": "Full video recitations, recited by Sheikh Hazza Al Blushi.",
+"fr": "Récitations vidéo complètes, par le cheikh Hazza Al Blushi."
+},
 "ui.kids_title": {
 "ar": "ركن الأطفال",
 "en": "Kids corner",
