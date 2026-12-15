@@ -79,6 +79,11 @@ window.I18N = {
 "en": "This file isn't uploaded yet",
 "fr": "Ce fichier n'est pas encore publié"
 },
+"ui.recitation": {
+"ar": "تلاوة",
+"en": "Recitation",
+"fr": "Récitation"
+},
 "site.name": {
 "ar": "هزاع البلوشي",
 "en": "Hazza Al Blushi",
