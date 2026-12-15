@@ -255,6 +255,10 @@
         e.stopImmediatePropagation();
         var src = card.dataset.src || data.src;
         if (!src) { document.title = 'PLAYERR: no src'; return; }
+        document.querySelectorAll('.m-stage video').forEach(function (v) { if (!v.paused) v.pause(); });
+        document.querySelectorAll('.m-stage .yt-frame iframe').forEach(function (f) {
+          f.contentWindow.postMessage('{"event":"command","func":"pauseVideo","args":""}', '*');
+        });
         if (gAudio.getAttribute('src') !== src) gAudio.setAttribute('src', src);
         if (gAudio.paused) {
           var pr = gAudio.play();
@@ -306,6 +310,8 @@
           return;
         }
         closeOpen({ close: function () { frame.innerHTML = ''; } });
+        var gA = document.getElementById('audio');
+        if (gA && !gA.paused) gA.pause();
         var ifr = document.createElement('iframe');
         var ytBase = data.yt + (data.yt.indexOf('?') > -1 ? '&' : '?') + 'autoplay=1&rel=0&enablejsapi=1&fs=0&origin=' + encodeURIComponent(location.origin);
         ifr.src = ytBase;
@@ -474,6 +480,8 @@
       if (!data.src) { toast(t('ui.no_media', 'الملف لسه ما اترفعش')); return; }
       openStage();
       if (media.paused) {
+        var gA = document.getElementById('audio');
+        if (gA && !gA.paused) gA.pause();
         var pr = media.play();
         if (pr && pr.catch) pr.catch(function () {
           /* only a real media error means the file is missing; an autoplay/abort
