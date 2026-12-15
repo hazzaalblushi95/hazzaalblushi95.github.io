@@ -884,6 +884,8 @@ html[data-theme="dark"] .kids-card .m-stats .st-k{color:#FF6B62}
 /* keep kids thumbs fixed 16:10 whatever the poster aspect */
 .kids-thumb{position:relative;overflow:hidden}
 .kids-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card .m-stats,.kids-card .m-stats{white-space:nowrap;min-width:0;overflow:hidden}
+.m-acts{min-width:0}
 
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -3700,6 +3702,8 @@ OneSignalDeferred.push(async function (OneSignal) {
     return d;
   }
   function fmt(n) {
+    n = Number(n) || 0;
+    if (n >= 1000000) { var m = (n / 1000000).toFixed(1); return m.replace('.0', '') + 'm'; }
     if (n >= 1000) { var v = (n / 1000).toFixed(1); return v.replace('.0', '') + 'k'; }
     return String(n);
   }
