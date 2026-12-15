@@ -2,6 +2,7 @@
    OneSignal hook point: once the OneSignal app is created, import their worker
    with importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js')
    at the top of this file, or serve their worker at this path instead. */
+importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js');
 self.addEventListener('install', function (e) { self.skipWaiting(); });
 self.addEventListener('activate', function (e) { e.waitUntil(self.clients.claim()); });
 self.addEventListener('push', function (event) {
