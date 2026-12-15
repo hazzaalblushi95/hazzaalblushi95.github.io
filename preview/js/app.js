@@ -74,6 +74,43 @@
     b.addEventListener('click', function () { applyLang(b.getAttribute('data-lang')); });
   });
 
+  /* ---------------- tab strip arrows ---------------- */
+  function initTabArrows() {
+    document.querySelectorAll('[data-tabs]').forEach(function (wrap) {
+      var strip = wrap.querySelector('.tabs');
+      var prev = wrap.querySelector('.tabs-arrow--prev');
+      var next = wrap.querySelector('.tabs-arrow--next');
+      if (!strip || !prev || !next) return;
+
+      function maxScroll() { return strip.scrollWidth - strip.clientWidth; }
+      function pos() { return Math.abs(strip.scrollLeft); }
+
+      function update() {
+        var over = maxScroll() > 4;
+        var p = pos();
+        prev.hidden = !over || p <= 2;
+        next.hidden = !over || p >= maxScroll() - 2;
+      }
+      function step(dir) {
+        var delta = Math.max(80, Math.round(strip.clientWidth * 0.7));
+        var rtl = getComputedStyle(strip).direction === 'rtl';
+        strip.scrollBy({ left: (dir * delta) * (rtl ? -1 : 1), behavior: 'smooth' });
+      }
+      next.addEventListener('click', function (e) { e.stopPropagation(); step(1); });
+      prev.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (pos() <= Math.max(120, strip.clientWidth * 0.6)) {
+          var rtl = getComputedStyle(strip).direction === 'rtl';
+          strip.scrollTo({ left: 0, behavior: 'smooth' });
+        } else step(-1);
+      });
+      strip.addEventListener('scroll', update, { passive: true });
+      window.addEventListener('resize', update);
+      document.addEventListener('langchange', function () { setTimeout(update, 120); });
+      update();
+    });
+  }
+
   /* ---------------- mobile sheet ---------------- */
   var burger = document.querySelector('.burger');
   var sheet = document.querySelector('.sheet');
@@ -651,6 +688,7 @@
   paintNotif();
 
   /* ---------------- boot ---------------- */
+  initTabArrows();
   applyLang(read('hazza-lang') || 'ar');
   applyTheme(currentTheme(), false);
   paintAuth();
