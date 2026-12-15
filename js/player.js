@@ -1,254 +1,536 @@
-/* ============================================================
-   المشغّل — يقرأ window.RECITATIONS ويبني القائمة والمشغّل
-   ============================================================ */
+/* ---------------------------------------------------------------------------
+   player.js — the media component used by every recitation, in all three tabs.
+
+   One card = title + row of actions (play / download / like / more) + a stage
+   that opens in place with a custom player. Audio and video share the same
+   shell; video adds a poster, auto-hiding controls, fullscreen and a quality
+   picker driven by media/manifest.json (via window.MEDIA_MANIFEST).
+
+   No libraries. Everything degrades to a plain <audio>/<video> if JS is off.
+   --------------------------------------------------------------------------- */
 (function () {
-  "use strict";
+  'use strict';
 
-  var list = document.getElementById("playlist");
-  if (!list || !window.RECITATIONS) return;
+  var I18N = window.I18N || {};
+  var MANIFEST = window.MEDIA_MANIFEST || { video: {}, audio: {} };
 
-  var data = window.RECITATIONS;
-  var player = document.getElementById("player");
-  var audio = new Audio();
-  audio.preload = "metadata";
+  function lang() { return document.documentElement.getAttribute('lang') || 'ar'; }
+  function t(key, fallback) {
+    var e = I18N[key];
+    if (e) { if (e[lang()]) return e[lang()]; if (e.ar) return e.ar; }
+    return fallback || '';
+  }
+  function store(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 
-  var els = {
-    title: document.getElementById("pTitle"),
-    sub: document.getElementById("pSub"),
-    play: document.getElementById("playToggle"),
-    prev: document.getElementById("prevBtn"),
-    next: document.getElementById("nextBtn"),
-    seek: document.getElementById("seek"),
-    cur: document.getElementById("curTime"),
-    dur: document.getElementById("durTime"),
-    vol: document.getElementById("volBtn"),
-    volRange: document.getElementById("volRange"),
-    cover: document.getElementById("pCover")
+  var ICON = {
+    play: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>',
+    pause: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg>',
+    dl: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><path d="M7.5 10.5 12 15l4.5-4.5"/><path d="M5 19h14"/></svg>',
+    like: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.3-7-9.2A4.1 4.1 0 0 1 12 7.7a4.1 4.1 0 0 1 7 3.1C19 15.7 12 20 12 20Z"/></svg>',
+    likeOn: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.4S4 15.7 4 10.6A4.9 4.9 0 0 1 12 7.1a4.9 4.9 0 0 1 8 3.5c0 5.1-8 9.8-8 9.8Z"/></svg>',
+    more: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5.5" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="12" cy="18.5" r="1.8"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.4"/><path d="M15 5.5A2.5 2.5 0 0 0 12.5 3H6a2 2 0 0 0-2 2v6.5A2.5 2.5 0 0 0 6.5 14"/></svg>',
+    vol: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13L7.2 14.5H4Z" fill="currentColor" stroke="none"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6"/><path d="M18 6.8a7.5 7.5 0 0 1 0 10.4"/></svg>',
+    mute: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13L7.2 14.5H4Z" fill="currentColor" stroke="none"/><path d="m16 9.5 5 5M21 9.5l-5 5"/></svg>',
+    fs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5M15 4h5v5M15 20h5v-5M9 20H4v-5"/></svg>',
+    fsExit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9h5V4M20 9h-5V4M20 15h-5v5M4 15h5v5"/></svg>',
+    back10: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5.5A7 7 0 1 1 5.4 12"/><path d="M11 2.6 8.2 5.5 11 8.4"/></svg>',
+    fwd10: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 5.5A7 7 0 1 0 18.6 12"/><path d="M13 2.6 15.8 5.5 13 8.4"/></svg>'
   };
 
-  var T = {
-    ar: { soon: "قريباً", ready: "متاح", play: "تشغيل", pause: "إيقاف مؤقت", playA: "تشغيل", pauseA: "إيقاف مؤقت", mute: "كتم الصوت", unmute: "تشغيل الصوت", noTrack: "اختر تلاوة من القائمة" },
-    en: { soon: "Soon", ready: "Ready", play: "Play", pause: "Pause", playA: "Play", pauseA: "Pause", mute: "Mute", unmute: "Unmute", noTrack: "Pick a recitation from the list" }
-  };
-  function curLang() { return document.documentElement.getAttribute("lang") === "en" ? "en" : "ar"; }
-  function t(key) { return T[curLang()][key]; }
+  var SPEEDS = [0.75, 1, 1.25, 1.5, 2];
+  var LIKES_KEY = 'hazza-likes';
+  var VOL_KEY = 'hazza-volume';
 
-  var current = -1;
-  var order = data.map(function (_, i) { return i; }).filter(function (i) { return !!data[i].src; });
-
-  var ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.14v13.72c0 .8.87 1.3 1.56.9l11.2-6.86a1.05 1.05 0 0 0 0-1.8L9.56 4.24A1.05 1.05 0 0 0 8 5.14Z"/></svg>';
-  var ICON_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5h3.2c.44 0 .8.36.8.8v13.4c0 .44-.36.8-.8.8H7a.8.8 0 0 1-.8-.8V5.3c0-.44.36-.8.8-.8Zm6.8 0H17c.44 0 .8.36.8.8v13.4c0 .44-.36.8-.8.8h-3.2a.8.8 0 0 1-.8-.8V5.3c0-.44.36-.8.8-.8Z"/></svg>';
-  var ICON_LOAD = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 1 0 9 9h-2.2A6.8 6.8 0 1 1 12 5.2Z"><animateTransform attributeName="transform" type="rotate" from="0 12 12" to="360 12 12" dur="1s" repeatCount="indefinite"/></path></svg>';
-
-  function pad(n) { return n < 10 ? "0" + n : String(n); }
-  function fmt(sec) {
-    if (!isFinite(sec) || sec < 0) sec = 0;
-    var m = Math.floor(sec / 60), s = Math.floor(sec % 60);
-    return m + ":" + pad(s);
+  function likes() {
+    try { return JSON.parse(read(LIKES_KEY) || '[]'); } catch (e) { return []; }
+  }
+  function setLiked(id, on) {
+    var l = likes().filter(function (x) { return x !== id; });
+    if (on) l.push(id);
+    store(LIKES_KEY, JSON.stringify(l));
   }
 
-  /* ---------- بناء القائمة ---------- */
-  function buildList() {
-    var frag = document.createDocumentFragment();
-    data.forEach(function (item, i) {
-      var row = document.createElement("div");
-      row.className = "track reveal";
-      row.setAttribute("role", "listitem");
-      row.dataset.id = item.id;
+  function fmt(s) {
+    if (!isFinite(s) || s < 0) s = 0;
+    s = Math.floor(s);
+    var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+    var mm = (h ? (m < 10 ? '0' : '') + m : m) + ':' + (sec < 10 ? '0' : '') + sec;
+    return h ? h + ':' + mm : mm;
+  }
 
-      var lang = curLang();
-      var info = item[lang] || item.ar;
-      var ready = !!item.src;
+  function toast(msg) {
+    var el = document.querySelector('.toast');
+    if (!el) {
+      el = document.createElement('div');
+      el.className = 'toast';
+      el.setAttribute('role', 'status');
+      document.body.appendChild(el);
+    }
+    el.textContent = msg;
+    el.classList.add('on');
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { el.classList.remove('on'); }, 2200);
+  }
 
-      row.innerHTML =
-        '<span class="num">' + pad(i + 1) + "</span>" +
-        '<span class="t-main"><span class="t-title"></span><span class="t-sub"></span></span>' +
-        '<span class="t-tag' + (ready ? " ready" : "") + '"></span>' +
-        '<button class="t-play" type="button">' + ICON_PLAY + "</button>";
+  /* ---------------------------------------------------------------- cards */
+  var open = null;   // the card whose stage is open
 
-      row.querySelector(".t-title").textContent = info.title;
-      row.querySelector(".t-sub").textContent = info.sub;
-      row.querySelector(".t-tag").textContent = ready ? t("ready") : t("soon");
+  function closeOpen(except) {
+    if (!open || open === except) return;
+    open.close();
+    open = null;
+  }
 
-      var btn = row.querySelector(".t-play");
-      if (!ready) {
-        btn.disabled = true;
-        btn.setAttribute("aria-label", info.title + " — " + t("soon"));
+  function buildActions(card, data, onPlay) {
+    var liked = likes().indexOf(data.id) >= 0;
+    var row = document.createElement('div');
+    row.className = 'm-acts';
+    row.innerHTML =
+      '<button class="m-act m-play" type="button"' + (data.kind === 'none' ? ' disabled' : '') + '>' + ICON.play + '<span></span></button>' +
+      '<button class="m-act m-dl" type="button"' + (data.src ? '' : ' disabled') + '>' + ICON.dl + '<span></span></button>' +
+      '<button class="m-act m-like" type="button" aria-pressed="' + liked + '">' + (liked ? ICON.likeOn : ICON.like) + '<span></span></button>' +
+      '<div class="m-more-wrap">' +
+        '<button class="m-act m-more" type="button" aria-haspopup="true" aria-expanded="false" aria-label="more">' + ICON.more + '</button>' +
+        '<div class="m-menu" hidden><button class="m-copy" type="button">' + ICON.copy + '<span></span></button></div>' +
+      '</div>';
+
+    var playBtn = row.querySelector('.m-play');
+    var dlBtn = row.querySelector('.m-dl');
+    var likeBtn = row.querySelector('.m-like');
+    var moreBtn = row.querySelector('.m-more');
+    var menu = row.querySelector('.m-menu');
+    var copyBtn = row.querySelector('.m-copy');
+
+    playBtn.querySelector('span').textContent = t('ui.play', 'تشغيل');
+    dlBtn.querySelector('span').textContent = t('ui.download', 'تحميل');
+    likeBtn.querySelector('span').textContent = t('ui.like', 'لايك');
+    copyBtn.querySelector('span').textContent = t('ui.copy_link', 'نسخ الرابط');
+
+    playBtn.addEventListener('click', function (e) { e.stopPropagation(); onPlay(); });
+    dlBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      if (!data.src) return;
+      var a = document.createElement('a');
+      a.href = data.src;
+      a.download = data.id + (data.src.indexOf('.mp3') > -1 ? '.mp3' : '.mp4');
+      document.body.appendChild(a); a.click(); a.remove();
+    });
+    likeBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var on = likeBtn.getAttribute('aria-pressed') !== 'true';
+      likeBtn.setAttribute('aria-pressed', String(on));
+      likeBtn.innerHTML = (on ? ICON.likeOn : ICON.like) + '<span>' + t('ui.like', 'لايك') + '</span>';
+      setLiked(data.id, on);
+    });
+    moreBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var on = menu.hidden;
+      menu.hidden = !on;
+      moreBtn.setAttribute('aria-expanded', String(on));
+    });
+    copyBtn.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var url = location.href.split('#')[0] + '#' + data.id;
+      menu.hidden = true;
+      moreBtn.setAttribute('aria-expanded', 'false');
+      var done = function () { toast(t('ui.copied', 'تم نسخ الرابط')); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done, done);
       } else {
-        btn.setAttribute("aria-label", t("play") + " — " + info.title);
-        btn.addEventListener("click", function () {
-          if (current === i && !audio.paused) audio.pause();
-          else playAt(i);
-        });
-      }
-      frag.appendChild(row);
-    });
-    list.innerHTML = "";
-    list.appendChild(frag);
-    list.setAttribute("role", "list");
-    observeReveal();
-    markCurrent();
-  }
-
-  function observeReveal() {
-    var rows = list.querySelectorAll(".reveal:not(.in)");
-    if (!("IntersectionObserver" in window)) {
-      rows.forEach(function (r) { r.classList.add("in"); });
-      return;
-    }
-    var io = new IntersectionObserver(function (ents) {
-      ents.forEach(function (e) {
-        if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
-      });
-    }, { threshold: 0.05 });
-    rows.forEach(function (r) { io.observe(r); });
-  }
-
-  function markCurrent() {
-    list.querySelectorAll(".track").forEach(function (row, i) {
-      var on = i === current;
-      row.classList.toggle("is-playing", on && !audio.paused);
-      var b = row.querySelector(".t-play");
-      if (!b.disabled) {
-        b.innerHTML = on && !audio.paused ? ICON_PAUSE : ICON_PLAY;
-        var lang = curLang();
-        var info = data[i][lang] || data[i].ar;
-        b.setAttribute("aria-label", (on && !audio.paused ? t("pause") : t("play")) + " — " + info.title);
+        var ta = document.createElement('textarea');
+        ta.value = url; document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (err) {}
+        ta.remove(); done();
       }
     });
-  }
-
-  /* ---------- التشغيل ---------- */
-  function playAt(i) {
-    if (!data[i] || !data[i].src) return;
-    if (current === i) {
-      if (audio.paused) audio.play(); else audio.pause();
-      return;
-    }
-    current = i;
-    audio.src = data[i].src;
-    audio.play().catch(function () {});
-    var lang = curLang();
-    var info = data[i][lang] || data[i].ar;
-    els.title.textContent = info.title;
-    els.sub.textContent = info.sub;
-    player.classList.add("on");
-    if ("mediaSession" in navigator) {
-      try {
-        navigator.mediaSession.metadata = new MediaMetadata({
-          title: info.title,
-          artist: "هزاع البلوشي",
-          album: "تلاوات"
-        });
-      } catch (e) {}
-    }
-    markCurrent();
-  }
-
-  function step(dir) {
-    if (!order.length) return;
-    var pos = order.indexOf(current);
-    var nextPos = pos === -1 ? (dir > 0 ? 0 : order.length - 1) : (pos + dir + order.length) % order.length;
-    playAt(order[nextPos]);
-  }
-
-  /* ---------- الأحداث ---------- */
-  audio.addEventListener("play", function () {
-    els.play.innerHTML = ICON_PAUSE;
-    els.play.setAttribute("aria-label", t("pauseA"));
-    markCurrent();
-  });
-  audio.addEventListener("pause", function () {
-    els.play.innerHTML = ICON_PLAY;
-    els.play.setAttribute("aria-label", t("playA"));
-    markCurrent();
-  });
-  audio.addEventListener("loadedmetadata", function () {
-    els.dur.textContent = fmt(audio.duration);
-    els.seek.max = audio.duration || 0;
-  });
-  audio.addEventListener("timeupdate", function () {
-    els.cur.textContent = fmt(audio.currentTime);
-    if (audio.duration) {
-      els.seek.value = audio.currentTime;
-      els.seek.style.setProperty("--p", (audio.currentTime / audio.duration) * 100 + "%");
-    }
-  });
-  audio.addEventListener("ended", function () { step(1); });
-  audio.addEventListener("error", function () {
-    els.sub.textContent = "تعذّر تحميل الملف";
-  });
-
-  els.play.addEventListener("click", function () {
-    if (current === -1) { if (order.length) playAt(order[0]); return; }
-    if (audio.paused) audio.play(); else audio.pause();
-  });
-  els.next.addEventListener("click", function () { step(1); });
-  els.prev.addEventListener("click", function () { step(-1); });
-
-  els.seek.addEventListener("input", function () {
-    if (!audio.duration) return;
-    audio.currentTime = Number(els.seek.value);
-    els.seek.style.setProperty("--p", (audio.currentTime / audio.duration) * 100 + "%");
-  });
-
-  els.vol.addEventListener("click", function () {
-    audio.muted = !audio.muted;
-    els.vol.setAttribute("aria-label", audio.muted ? t("unmute") : t("mute"));
-    els.vol.innerHTML = audio.muted
-      ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3Zm13.5 3 2.6-2.6-1.4-1.4-2.6 2.6-2.6-2.6-1.4 1.4L14.7 12l-2.6 2.6 1.4 1.4 2.6-2.6 2.6 2.6 1.4-1.4L15.5 12Z"/></svg>'
-      : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3Zm12.5-1.2a5.5 5.5 0 0 1 0 8.4v-2.3a3.2 3.2 0 0 0 0-3.8V7.8Z"/></svg>';
-  });
-  if (els.volRange) {
-    els.volRange.addEventListener("input", function () {
-      audio.volume = Number(els.volRange.value);
-      audio.muted = audio.volume === 0;
+    document.addEventListener('click', function () {
+      if (!menu.hidden) { menu.hidden = true; moreBtn.setAttribute('aria-expanded', 'false'); }
     });
+
+    return { row: row, playBtn: playBtn };
   }
 
-  document.addEventListener("keydown", function (e) {
-    if (e.code !== "Space" || current === -1) return;
-    var tag = (e.target.tagName || "").toLowerCase();
-    if (tag === "input" || tag === "textarea" || tag === "button") return;
-    e.preventDefault();
-    if (audio.paused) audio.play(); else audio.pause();
-  });
+  /* ------------------------------------------------------------- the stage */
+  function buildStage(card, data) {
+    var stage = document.createElement('div');
+    stage.className = 'm-stage';
+    stage.hidden = true;
 
-  /* ---------- تبديل اللغة يعيد الرسم ---------- */
-  document.addEventListener("langchange", function () {
-    buildList();
-    if (current > -1) {
-      var lang = curLang();
-      var info = data[current][lang] || data[current].ar;
-      els.title.textContent = info.title;
-      els.sub.textContent = info.sub;
+    if (data.kind === 'yt') {
+      stage.innerHTML = '<div class="yt-frame" data-embed="' + (data.yt || '') + '"></div>';
+      return stage;
+    }
+
+    var isVideo = data.kind === 'video';
+    var sources = data.sources || [];
+    var multi = sources.length > 1;
+
+    var bar =
+      '<div class="mp-bar" role="slider" tabindex="0" aria-label="seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">' +
+        '<span class="mp-buf"></span><span class="mp-fill"><i class="mp-knob"></i></span>' +
+      '</div>';
+
+    var transport =
+      '<div class="mp-transport">' +
+        '<button class="mp-btn mp-b30" type="button" aria-label="-30">' + ICON.back10 + '<b>30</b></button>' +
+        '<button class="mp-btn mp-b10" type="button" aria-label="-10">' + ICON.back10 + '<b>10</b></button>' +
+        '<button class="mp-btn mp-toggle" type="button">' + ICON.play + '</button>' +
+        '<button class="mp-btn mp-f10" type="button" aria-label="+10">' + ICON.fwd10 + '<b>10</b></button>' +
+        '<button class="mp-btn mp-f30" type="button" aria-label="+30">' + ICON.fwd10 + '<b>30</b></button>' +
+      '</div>';
+
+    var extras =
+      '<div class="mp-extras">' +
+        '<button class="mp-chip mp-speed" type="button" aria-haspopup="true" aria-expanded="false">1×</button>' +
+        '<div class="mp-pop mp-speed-pop" hidden>' +
+          SPEEDS.map(function (s) {
+            return '<button type="button" data-speed="' + s + '">' + String(s).replace('.', '.') + '×</button>';
+          }).join('') +
+        '</div>' +
+        '<div class="mp-vol">' +
+          '<button class="mp-btn mp-mute" type="button">' + ICON.vol + '</button>' +
+          '<input class="mp-range" type="range" min="0" max="1" step="0.02" value="1" aria-label="volume">' +
+        '</div>' +
+        (multi ? '<button class="mp-chip mp-quality" type="button" aria-haspopup="true" aria-expanded="false">Auto</button>' +
+          '<div class="mp-pop mp-quality-pop" hidden></div>' : '') +
+        (isVideo ? '<button class="mp-btn mp-fs" type="button">' + ICON.fs + '</button>' : '') +
+      '</div>';
+
+    if (isVideo) {
+      stage.innerHTML =
+        '<div class="mp mp-video">' +
+          '<div class="mp-screen">' +
+            '<video playsinline preload="metadata" poster="' + (data.poster || '') + '"></video>' +
+            '<div class="mp-overlay">' + bar + '<div class="mp-line">' + transport + '<span class="mp-time">0:00 / 0:00</span>' + extras + '</div></div>' +
+          '</div>' +
+        '</div>';
     } else {
-      els.title.textContent = "—";
-      els.sub.textContent = t("noTrack");
+      stage.innerHTML =
+        '<div class="mp mp-audio">' +
+          '<div class="mp-head">' +
+            '<span class="mp-eq"><i></i><i></i><i></i></span>' +
+            '<span class="mp-time">0:00 / 0:00</span>' +
+          '</div>' +
+          bar +
+          '<div class="mp-line">' + transport + extras + '</div>' +
+        '</div>';
     }
-  });
+    return stage;
+  }
 
-  /* ---------- رابط مباشر ?track=id ---------- */
-  buildList();
-  els.title.textContent = "—";
-  els.sub.textContent = t("noTrack");
-  els.play.innerHTML = ICON_PLAY;
-  els.play.setAttribute("aria-label", t("playA"));
-  els.vol.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3Zm12.5-1.2a5.5 5.5 0 0 1 0 8.4v-2.3a3.2 3.2 0 0 0 0-3.8V7.8Z"/></svg>';
-  els.vol.setAttribute("aria-label", t("mute"));
+  /* --------------------------------------------------------------- wiring */
+  function initCard(card) {
+    var data = {
+      id: card.dataset.id,
+      kind: card.dataset.kind || 'audio',
+      src: card.dataset.src || '',
+      yt: card.dataset.yt || '',
+      poster: card.dataset.poster || '',
+      title: (card.querySelector('.m-title') || {}).textContent || '',
+      sources: []
+    };
 
-  var want = new URLSearchParams(location.search).get("track");
-  if (want) {
-    var idx = data.findIndex(function (x) { return x.id === want; });
-    if (idx > -1) {
-      var row = list.querySelectorAll(".track")[idx];
-      if (row) {
-        row.classList.add("in");
-        row.scrollIntoView({ block: "center" });
-        row.style.borderColor = "rgba(201,162,39,.55)";
-        setTimeout(function () { row.style.borderColor = ""; }, 2200);
-        if (data[idx].src) playAt(idx);
+    if (data.kind === 'video') {
+      var entry = MANIFEST.video && MANIFEST.video[data.id];
+      if (entry) {
+        data.sources = entry.sources || [];
+        data.poster = entry.poster || data.poster;
+        data.src = data.sources.length ? data.sources[0].src : '';
+      }
+    } else {
+      if (data.src) data.sources = [{ label: 'audio', src: data.src }];
+    }
+
+    var actions = buildActions(card, data, toggle);
+    var head = card.querySelector('.m-head');
+    if (head && head.parentNode) head.parentNode.insertBefore(actions.row, head.nextSibling);
+    else card.appendChild(actions.row);
+
+    var stage = buildStage(card, data);
+    card.appendChild(stage);
+
+    if (data.kind === 'yt') {
+      var frame = stage.querySelector('.yt-frame');
+      function ytToggle() {
+        if (!data.yt) { toast(t('ui.no_media', 'الفيديو مش متاح')); return; }
+        if (frame.querySelector('iframe')) {
+          frame.innerHTML = '';
+          actions.playBtn.innerHTML = ICON.play + '<span>' + t('ui.play', 'تشغيل') + '</span>';
+          return;
+        }
+        closeOpen({ close: function () { frame.innerHTML = ''; } });
+        var ifr = document.createElement('iframe');
+        ifr.src = data.yt + (data.yt.indexOf('?') > -1 ? '&' : '?') + 'autoplay=1&rel=0';
+        ifr.title = data.title || '';
+        ifr.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share';
+        ifr.allowFullscreen = true;
+        ifr.loading = 'lazy';
+        frame.appendChild(ifr);
+        actions.playBtn.innerHTML = ICON.pause + '<span>' + t('ui.pause', 'إيقاف') + '</span>';
+        card.classList.add('is-open', 'is-playing');
+      }
+      actions.playBtn.addEventListener('click', function (e) { e.stopPropagation(); ytToggle(); });
+      card.querySelectorAll('.m-dl').forEach(function (b) { b.disabled = true; });
+      return;
+    }
+
+    var media = stage.querySelector('video, audio');
+    if (data.kind === 'video') {
+      media = stage.querySelector('video');
+    } else {
+      media = document.createElement('audio');
+      media.preload = 'metadata';
+      stage.querySelector('.mp').appendChild(media);
+    }
+
+    var st = {
+      data: data, card: card, stage: stage, media: media,
+      bar: stage.querySelector('.mp-bar'),
+      fill: stage.querySelector('.mp-fill'),
+      buf: stage.querySelector('.mp-buf'),
+      time: stage.querySelector('.mp-time'),
+      toggle: stage.querySelector('.mp-toggle'),
+      speedChip: stage.querySelector('.mp-speed'),
+      speedPop: stage.querySelector('.mp-speed-pop'),
+      qualChip: stage.querySelector('.mp-quality'),
+      qualPop: stage.querySelector('.mp-quality-pop'),
+      range: stage.querySelector('.mp-range'),
+      mute: stage.querySelector('.mp-mute'),
+      fs: stage.querySelector('.mp-fs'),
+      overlay: stage.querySelector('.mp-overlay'),
+      bigplay: stage.querySelector('.mp-bigplay'),
+      playBtn: actions.playBtn,
+      speed: 1,
+      quality: 'auto',
+      hideTimer: null
+    };
+
+    /* ---- quality ---- */
+    function pickAuto() {
+      var w = Math.min(window.innerWidth * (window.devicePixelRatio || 1), 1920);
+      var best = null;
+      data.sources.forEach(function (s) {
+        if (!best || Math.abs(s.height - Math.min(w, 1080)) < Math.abs(best.height - Math.min(w, 1080))) best = s;
+      });
+      return best || data.sources[0];
+    }
+    function srcFor(q) {
+      if (q === 'auto') return pickAuto();
+      return data.sources.filter(function (s) { return s.label === q; })[0] || pickAuto();
+    }
+    if (st.qualChip) {
+      st.qualChip.textContent = t('ui.auto', 'تلقائي');
+      var opts = '<button type="button" data-q="auto">' + t('ui.auto', 'تلقائي') + '</button>';
+      data.sources.slice().sort(function (a, b) { return b.height - a.height; }).forEach(function (s) {
+        opts += '<button type="button" data-q="' + s.label + '">' + s.label + 'p</button>';
+      });
+      st.qualPop.innerHTML = opts;
+      st.qualPop.addEventListener('click', function (e) {
+        var b = e.target.closest('button[data-q]');
+        if (!b) return;
+        var q = b.getAttribute('data-q');
+        st.quality = q;
+        st.qualChip.textContent = q === 'auto' ? t('ui.auto', 'تلقائي') : q + 'p';
+        st.qualPop.hidden = true;
+        st.qualChip.setAttribute('aria-expanded', 'false');
+        var wasPlaying = !media.paused, at = media.currentTime;
+        media.src = srcFor(q).src;
+        media.load();
+        media.currentTime = at;
+        if (wasPlaying) media.play().catch(function () {});
+      });
+    }
+
+    /* ---- play / pause ---- */
+    function setIcon(playing) {
+      st.toggle.innerHTML = playing ? ICON.pause : ICON.play;
+      st.playBtn.innerHTML = (playing ? ICON.pause : ICON.play) + '<span>' + (playing ? t('ui.pause', 'إيقاف') : t('ui.play', 'تشغيل')) + '</span>';
+      card.classList.toggle('is-playing', playing);
+      if (st.bigplay) st.bigplay.classList.toggle('off', playing);
+    }
+
+    function openStage() {
+      if (!stage.hidden) return;
+      closeOpen(st);
+      open = st;
+      stage.hidden = false;
+      card.classList.add('is-open');
+      if (!media.src) {
+        var first = srcFor(st.quality);
+        if (first) media.src = first.src;
       }
     }
+
+    function closeStage() {
+      if (stage.hidden) return;
+      media.pause();
+      stage.hidden = true;
+      card.classList.remove('is-open', 'is-playing');
+      if (open === st) open = null;
+    }
+    st.close = closeStage;
+
+    function toggle() {
+      if (!data.src) { toast(t('ui.no_media', 'الملف لسه ما اترفعش')); return; }
+      openStage();
+      if (media.paused) media.play().catch(function () { toast(t('ui.no_media', 'الملف لسه ما اترفعش')); });
+      else media.pause();
+    }
+
+    st.toggle.addEventListener('click', toggle);
+    var screenEl = stage.querySelector('.mp-screen');
+    if (screenEl) screenEl.addEventListener('click', function (e) {
+      if (e.target.closest('.mp-overlay') && e.target.closest('button')) return;
+      toggle();
+    });
+    media.addEventListener('play', function () { setIcon(true); autoHide(); });
+    media.addEventListener('pause', function () { setIcon(false); if (st.overlay) st.overlay.classList.remove('hidden'); });
+    media.addEventListener('ended', function () { setIcon(false); });
+
+    /* ---- time / progress ---- */
+    function paint() {
+      var d = media.duration || 0, c = media.currentTime || 0;
+      var p = d ? (c / d) * 100 : 0;
+      st.fill.style.width = p + '%';
+      st.time.textContent = fmt(c) + ' / ' + fmt(d);
+      st.bar.setAttribute('aria-valuenow', String(Math.round(p)));
+      if (media.buffered && media.buffered.length && d) {
+        st.buf.style.width = ((media.buffered.end(media.buffered.length - 1) / d) * 100) + '%';
+      }
+    }
+    media.addEventListener('timeupdate', paint);
+    media.addEventListener('loadedmetadata', paint);
+    media.addEventListener('progress', paint);
+
+    function seekTo(ratio) {
+      var d = media.duration || 0;
+      if (!d) return;
+      media.currentTime = Math.max(0, Math.min(d, ratio * d));
+      paint();
+    }
+    var dragging = false;
+    function ratioFromEvent(e) {
+      var r = st.bar.getBoundingClientRect();
+      var x = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
+      return Math.max(0, Math.min(1, x / r.width));
+    }
+    st.bar.addEventListener('pointerdown', function (e) {
+      dragging = true; st.bar.setPointerCapture(e.pointerId); seekTo(ratioFromEvent(e));
+    });
+    st.bar.addEventListener('pointermove', function (e) { if (dragging) seekTo(ratioFromEvent(e)); });
+    st.bar.addEventListener('pointerup', function (e) { dragging = false; });
+    st.bar.addEventListener('keydown', function (e) {
+      var d = media.duration || 0;
+      if (e.key === 'ArrowRight') { media.currentTime = Math.min(d, media.currentTime + 5); e.preventDefault(); }
+      if (e.key === 'ArrowLeft') { media.currentTime = Math.max(0, media.currentTime - 5); e.preventDefault(); }
+    });
+
+    /* ---- skip ---- */
+    function skip(sec) {
+      var d = media.duration || 0;
+      media.currentTime = Math.max(0, Math.min(d || 1e9, media.currentTime + sec));
+      paint();
+    }
+    stage.querySelector('.mp-b10').addEventListener('click', function () { skip(-10); });
+    stage.querySelector('.mp-b30').addEventListener('click', function () { skip(-30); });
+    stage.querySelector('.mp-f10').addEventListener('click', function () { skip(10); });
+    stage.querySelector('.mp-f30').addEventListener('click', function () { skip(30); });
+
+    /* ---- speed ---- */
+    st.speedChip.addEventListener('click', function (e) {
+      e.stopPropagation();
+      var on = st.speedPop.hidden;
+      st.speedPop.hidden = !on;
+      st.speedChip.setAttribute('aria-expanded', String(on));
+    });
+    st.speedPop.addEventListener('click', function (e) {
+      var b = e.target.closest('button[data-speed]');
+      if (!b) return;
+      st.speed = parseFloat(b.getAttribute('data-speed'));
+      media.playbackRate = st.speed;
+      st.speedChip.textContent = st.speed + '×';
+      st.speedPop.hidden = true;
+      st.speedChip.setAttribute('aria-expanded', 'false');
+    });
+
+    /* ---- volume ---- */
+    var savedVol = parseFloat(read(VOL_KEY));
+    if (isFinite(savedVol)) { media.volume = savedVol; st.range.value = String(savedVol); }
+    st.range.addEventListener('input', function () {
+      media.volume = parseFloat(st.range.value);
+      media.muted = media.volume === 0;
+      store(VOL_KEY, String(media.volume));
+      st.mute.innerHTML = media.muted ? ICON.mute : ICON.vol;
+    });
+    st.mute.addEventListener('click', function () {
+      media.muted = !media.muted;
+      st.mute.innerHTML = media.muted ? ICON.mute : ICON.vol;
+      st.range.value = media.muted ? '0' : String(media.volume);
+    });
+
+    /* ---- fullscreen + auto-hiding controls ---- */
+    function autoHide() {
+      if (!st.overlay) return;
+      st.overlay.classList.remove('hidden');
+      clearTimeout(st.hideTimer);
+      st.hideTimer = setTimeout(function () {
+        if (!media.paused) st.overlay.classList.add('hidden');
+      }, 2600);
+    }
+    if (st.fs) {
+      st.fs.addEventListener('click', function () {
+        var screen = stage.querySelector('.mp-screen');
+        if (document.fullscreenElement) document.exitFullscreen();
+        else if (screen.requestFullscreen) screen.requestFullscreen();
+        else if (screen.webkitRequestFullscreen) screen.webkitRequestFullscreen();
+      });
+      document.addEventListener('fullscreenchange', function () {
+        st.fs.innerHTML = document.fullscreenElement ? ICON.fsExit : ICON.fs;
+      });
+    }
+    if (st.overlay) {
+      ['pointermove', 'touchstart', 'click'].forEach(function (ev) {
+        stage.addEventListener(ev, autoHide, { passive: true });
+      });
+    }
+
+    /* ---- keyboard ---- */
+    document.addEventListener('keydown', function (e) {
+      if (open !== st) return;
+      var tag = (e.target.tagName || '').toLowerCase();
+      if (tag === 'input' || tag === 'textarea') return;
+      if (e.key === ' ' || e.code === 'Space') { e.preventDefault(); toggle(); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); skip(5); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); skip(-5); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); media.volume = Math.min(1, media.volume + 0.1); st.range.value = String(media.volume); }
+      else if (e.key === 'ArrowDown') { e.preventDefault(); media.volume = Math.max(0, media.volume - 0.1); st.range.value = String(media.volume); }
+      else if (e.key === 'Escape' && !document.fullscreenElement) { closeStage(); }
+    });
+
+    /* ---- deep link #id ---- */
+    if (location.hash === '#' + data.id && data.src) {
+      setTimeout(function () { openStage(); }, 300);
+    }
   }
+
+  function boot() {
+    document.querySelectorAll('.media').forEach(initCard);
+    document.addEventListener('langchange', function () {
+      document.querySelectorAll('.media').forEach(function (card) {
+        var p = card.querySelector('.m-play span');
+        if (p) p.textContent = t('ui.play', 'تشغيل');
+        var d = card.querySelector('.m-dl span');
+        if (d) d.textContent = t('ui.download', 'تحميل');
+        var l = card.querySelector('.m-like span');
+        if (l) l.textContent = t('ui.like', 'لايك');
+        var c = card.querySelector('.m-copy span');
+        if (c) c.textContent = t('ui.copy_link', 'نسخ الرابط');
+      });
+    });
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })();
