@@ -856,8 +856,6 @@ html[data-theme="dark"] .bio-num{background:var(--gold);color:#0D0D0D}
 .bio-chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .bio-chips li{background:var(--cream);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13.5px;color:var(--ink-soft)}
 html[data-theme="dark"] .bio-chips li{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.13);color:#EDEAE3}
-.foot-visits{font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
-.foot-visits b{font-weight:600;color:var(--ink)}
 /* flags grid */
 .bio-flaggrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
 @media(min-width:900px){.bio-flaggrid{grid-template-columns:repeat(7,minmax(0,1fr))}}
@@ -867,6 +865,9 @@ html[data-theme="dark"] .bio-flaggrid .fl{background:rgba(255,255,255,.06);borde
 html[data-theme="dark"] .bio-flaggrid img{box-shadow:0 0 0 1px rgba(255,255,255,.35),0 1px 3px rgba(0,0,0,.5)}
 .bio-flaggrid span{font-size:12.5px;font-weight:600;line-height:1.3;color:var(--ink-soft)}
 html[data-theme="dark"] .bio-flaggrid span{color:#EDEAE3}
+.footer .foot-visits{margin:10px 0 0;font-size:12.5px;color:var(--muted);letter-spacing:.01em}
+.footer .foot-visits b{font-weight:600;color:var(--ink-soft);font-variant-numeric:tabular-nums}
+html[data-theme="dark"] .footer .foot-visits b{color:#EDEAE3}
 
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -973,9 +974,9 @@ html[data-theme="dark"] .bio-flaggrid span{color:#EDEAE3}
     </div>
     <div class="footer-bottom">
       <span>© 2026 <span data-i18n="site.name">هزاع البلوشي</span> · <span data-i18n="ui.rights">جميع الحقوق محفوظة</span></span>
-      <span class="foot-visits"><span data-i18n="ui.visits">زيارات</span> <b class="num" data-visits>—</b></span>
       <span class="en">hazzaalblushi95</span>
     </div>
+    <p class="foot-visits"><span data-i18n="ui.visits_pre">زار هذا الموقع نحو أكثر من</span> <b class="num" data-visits>—</b> <span data-i18n="ui.visits_post">زائر</span></p>
   </div>
 </footer>
 <div class="modal" id="login-modal" hidden>
@@ -1543,6 +1544,16 @@ window.I18N = {
 "ar": "جميع الحقوق محفوظة",
 "en": "All rights reserved",
 "fr": "Tous droits réservés"
+},
+"ui.visits_pre": {
+"ar": "زار هذا الموقع نحو أكثر من",
+"en": "Around",
+"fr": "Environ"
+},
+"ui.visits_post": {
+"ar": "زائر",
+"en": "visitors have visited this site",
+"fr": "visiteurs ont visité ce site"
 },
 "ui.pages": {
 "ar": "الصفحات",
