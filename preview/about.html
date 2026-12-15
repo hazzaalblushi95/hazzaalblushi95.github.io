@@ -226,6 +226,10 @@ html[data-theme="dark"] .ch-ico--tiktok,html[data-theme="dark"] .ch-ico--x{color
 .feature .btn{position:relative;justify-self:start}
 
 /* tabs */
+[data-tabs]{position:relative}
+.tabs-hint{position:absolute;inset-inline-end:6px;inset-block-start:22px;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--paper);box-shadow:0 0 0 6px var(--paper);color:var(--muted);pointer-events:none;opacity:.8;z-index:2}
+.tabs-hint svg{width:14px;height:14px}
+.tabs-hint[hidden]{display:none}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin-block-end:18px;padding:4px;background:var(--paper);border:1px solid var(--line);border-radius:999px;width:max-content;max-width:100%}
 .tabs button{padding:9px 18px;border-radius:999px;font-size:14px;font-weight:600;color:var(--muted);transition:.25s;white-space:nowrap}
 .tabs button[aria-selected="true"]{background:var(--ink);color:var(--cream)}
@@ -1054,9 +1058,9 @@ window.I18N = {
 "fr": "Récitations"
 },
 "ui.rec_sub": {
-"ar": "تلاوات صوتية، وتسجيلات من الصلوات، وتلاوات مرئية.",
-"en": "Audio recitations, recordings from prayers, and video recitations.",
-"fr": "Récitations audio, enregistrements de prières et récitations vidéo."
+"ar": "تلاوات صوتية، وتسجيلات من الصلوات، وتلاوات مرئية وتعليمية.",
+"en": "Audio recitations, recordings from prayers, and video and teaching recitations.",
+"fr": "Récitations audio, enregistrements de prières, récitations vidéo et pédagogiques."
 },
 "ui.tab_audio": {
 "ar": "تلاوات صوتية",
@@ -1099,9 +1103,9 @@ window.I18N = {
 "fr": "Munajat"
 },
 "ui.munajat_sub": {
-"ar": "مناجاة مختارة تُقرأ وتُسمع.",
-"en": "Selected intimate prayers, to read and to hear.",
-"fr": "Munajat choisies, à lire et à écouter."
+"ar": "مناجاة مختارة بصوت الشيخ هزاع البلوشي.",
+"en": "Selected intimate prayers, recited by Sheikh Hazza Al Blushi.",
+"fr": "Munajat choisies, récitées par le cheikh Hazza Al Blushi."
 },
 "ui.adiya_sub": {
 "ar": "أدعية مأثورة تُقرأ وتُسمع.",
@@ -2474,6 +2478,20 @@ OneSignalDeferred.push(async function (OneSignal) {
         });
       });
     });
+    (function tabsHint() {
+      var strip = group.querySelector('.tabs');
+      var hint = group.querySelector('.tabs-hint');
+      if (!strip || !hint) return;
+      function upd() {
+        var remain = strip.scrollWidth - strip.clientWidth - Math.abs(strip.scrollLeft);
+        hint.hidden = remain <= 6;
+      }
+      strip.addEventListener('scroll', upd, { passive: true });
+      window.addEventListener('resize', upd);
+      setTimeout(upd, 400);
+      upd();
+    })();
+
     var hash = (location.hash || '').replace('#', '');
     if (hash) {
       var want = group.querySelector('.panel#' + hash) || group.querySelector('.panel#' + hash.replace('-', ''));
