@@ -1,7 +1,7 @@
-/* v3 — 2026-12-15: HTML network-first + cache fallback, assets cache-first, instant takeover */
+/* v4 — 2026-12-15: network-first for HTML, CSS and JS (never serve a stale mix); media stays cache-first */
 importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js');
 
-var VERSION = 'v3';
+var VERSION = 'v4';
 var CACHE = 'hazza-' + VERSION;
 
 self.addEventListener('install', function (e) {
@@ -20,6 +20,22 @@ self.addEventListener('activate', function (e) {
   })());
 });
 
+function netFirst(req) {
+  return (async function () {
+    try {
+      var fresh = await fetch(req, { cache: 'no-store' });
+      if (fresh && fresh.ok) {
+        try { var c = await caches.open(CACHE); c.put(req, fresh.clone()); } catch (e) {}
+      }
+      return fresh;
+    } catch (err) {
+      var hit = await caches.match(req);
+      if (hit) return hit;
+      throw err;
+    }
+  })();
+}
+
 self.addEventListener('fetch', function (event) {
   var req = event.request;
   if (req.method !== 'GET') return;
@@ -29,24 +45,15 @@ self.addEventListener('fetch', function (event) {
 
   var isHTML = req.mode === 'navigate' || (req.headers.get('accept') || '').indexOf('text/html') >= 0;
 
-  if (isHTML) {
-    event.respondWith((async function () {
-      try {
-        var fresh = await fetch(req, { cache: 'no-store' });
-        try { var c = await caches.open(CACHE); c.put(req, fresh.clone()); } catch (e) {}
-        return fresh;
-      } catch (err) {
-        var hit = await caches.match(req);
-        if (hit) return hit;
-        var home = await caches.match('/');
-        if (home) return home;
-        throw err;
-      }
-    })());
+  /* HTML, CSS and JS: always try the network first so a new deploy can never be
+     mixed with an old stylesheet or script. */
+  if (isHTML || /\.(css|js|mjs|json)$/i.test(url.pathname)) {
+    event.respondWith(netFirst(req));
     return;
   }
 
-  if (/\.(css|js|mjs|jpg|jpeg|png|svg|webp|gif|woff2?|ttf|mp3|json)$/i.test(url.pathname)) {
+  /* media and fonts: cache-first, they never change under the same URL */
+  if (/\.(jpg|jpeg|png|svg|webp|gif|woff2?|ttf|mp3|mp4)$/i.test(url.pathname)) {
     event.respondWith((async function () {
       var hit = await caches.match(req);
       if (hit) return hit;
@@ -57,27 +64,4 @@ self.addEventListener('fetch', function (event) {
       return res;
     })());
   }
-});
-
-self.addEventListener('push', function (event) {
-  var data = {};
-  try { data = event.data ? event.data.json() : {}; } catch (err) { data = { title: 'هزاع البلوشي', body: '' }; }
-  event.waitUntil(self.registration.showNotification(data.title || 'هزاع البلوشي', {
-    body: data.body || '', icon: 'assets/logo-square.png', badge: 'assets/favicon-64.png'
-  }));
-});
-
-self.addEventListener('notificationclick', function (event) {
-  event.notification.close();
-  var target = '/';
-  event.waitUntil((async function () {
-    var all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-    for (var i = 0; i < all.length; i++) {
-      if (all[i].url.indexOf(self.location.origin) === 0 && 'focus' in all[i]) {
-        try { await all[i].navigate(target); } catch (e) {}
-        return all[i].focus();
-      }
-    }
-    return self.clients.openWindow(target);
-  })());
 });
