@@ -2747,6 +2747,7 @@ OneSignalDeferred.push(async function (OneSignal) {
       id: card.dataset.id,
       kind: card.dataset.kind || 'audio',
       src: card.dataset.src || '',
+      yt: card.dataset.yt || '',
       poster: card.dataset.poster || '',
       title: (card.querySelector('.m-title') || {}).textContent || '',
       sources: []
