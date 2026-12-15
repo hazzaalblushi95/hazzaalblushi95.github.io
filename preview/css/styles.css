@@ -929,3 +929,8 @@ html[data-theme="dark"] .mini-bar{background:#14140F;border-color:rgba(255,255,2
 .tabs-arrow[hidden]{display:none}
 .tabs-arrow:hover{color:var(--ink)}
 .tabs-arrow:disabled{opacity:.35;cursor:default}
+.kids-link{display:grid;gap:10px;text-decoration:none;color:inherit}
+.kids-card .m-acts{margin-block-start:0}
+.kids-thumb.m-slot>.m-stage{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:flex-end;background:rgba(10,10,9,.94);border-radius:12px;overflow:hidden}
+.kids-thumb.m-slot>.m-stage[hidden]{display:none}
+.kids-thumb.m-slot>.m-stage video,.kids-thumb.m-slot>.m-stage .yt-frame{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
