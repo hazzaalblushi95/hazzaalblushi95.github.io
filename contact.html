@@ -1110,7 +1110,7 @@ html[data-theme="dark"] .mini-bar{background:#14140F;border-color:rgba(255,255,2
     </div>
     <p class="foot-visits"><span data-i18n="ui.visits_pre">زار هذا الموقع نحو أكثر من</span> <b class="num" data-visits>—</b> <span data-i18n="ui.visits_post">زائر</span></p>
     <p class="foot-visits"><span data-i18n="ui.listens_total">إجمالي الاستماعات لكل التلاوات:</span> <b class="num" data-listens-total>—</b></p>
-    <p class="foot-build">آخر تحديث: <span class="num">2026-12-15 14:21</span></p>
+    <p class="foot-build">آخر تحديث: <span class="num">2026-12-15 14:22</span></p>
   </div>
 </footer>
 <div class="modal" id="login-modal" hidden>
@@ -3034,10 +3034,22 @@ OneSignalDeferred.push(async function (OneSignal) {
   var pubForm = document.getElementById('publish-form');
   if (gate || pubForm) {
     var paintGate = function () {
-      /* the GitHub token is the only gate now: show the form straight away */
-      if (gate) gate.hidden = true;
-      if (pubForm) pubForm.hidden = false;
+      /* the GitHub publish token is the only gate */
+      var hasTok = !!(window.HazzaPublish && window.HazzaPublish.token());
+      if (gate) gate.hidden = hasTok;
+      if (pubForm) pubForm.hidden = !hasTok;
     };
+    paintGate();
+    var adminOut = document.getElementById('admin-logout');
+    if (adminOut) {
+      adminOut.addEventListener('click', function () {
+        if (window.HazzaPublish) window.HazzaPublish.setToken('');
+        authSet(null); paintAuth();
+        var st = document.getElementById('admin-status');
+        if (st) st.textContent = 'تم تسجيل الخروج.';
+        paintGate();
+      });
+    }
 
     /* show file size + destination path before uploading */
     var mediaInput = document.getElementById('media-input');
