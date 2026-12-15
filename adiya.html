@@ -906,6 +906,18 @@ html[data-theme="dark"] .kids-card .m-stats .st-k{color:#FF6B62}
   .m-act{padding:0;flex:0 0 44px;width:44px}
   .m-play,.m-dl,.m-like{width:44px}
 }
+/* mini player */
+.mini-bar{position:fixed;inset-inline:10px;inset-block-end:10px;z-index:70;display:none;align-items:center;gap:10px;padding:9px 12px;border-radius:16px;background:var(--paper);border:1px solid var(--line);box-shadow:0 12px 30px -18px rgba(13,13,13,.55)}
+.mini-bar.on{display:flex}
+html[data-theme="dark"] .mini-bar{background:#14140F;border-color:rgba(255,255,255,.14)}
+.mini-toggle{flex:none;width:38px;height:38px;border-radius:50%;background:var(--green);color:var(--cream);font-size:13px;display:inline-flex;align-items:center;justify-content:center}
+.mini-meta{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1 1 auto}
+.mini-title{font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}
+.mini-time{font-size:11px;color:var(--muted)}
+.mini-range{flex:1 1 40%;max-width:160px;accent-color:var(--green);height:4px}
+.mini-close{flex:none;width:30px;height:30px;border-radius:50%;color:var(--muted);font-size:13px}
+.mini-close:hover{background:var(--line-soft);color:var(--ink)}
+@media(max-width:400px){.mini-range{max-width:90px}}
 
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -1064,7 +1076,7 @@ html[data-theme="dark"] .kids-card .m-stats .st-k{color:#FF6B62}
     </div>
     <p class="foot-visits"><span data-i18n="ui.visits_pre">زار هذا الموقع نحو أكثر من</span> <b class="num" data-visits>—</b> <span data-i18n="ui.visits_post">زائر</span></p>
     <p class="foot-visits"><span data-i18n="ui.listens_total">إجمالي الاستماعات لكل التلاوات:</span> <b class="num" data-listens-total>—</b></p>
-    <p class="foot-build">آخر تحديث: <span class="num">2026-12-15 14:07</span></p>
+    <p class="foot-build">آخر تحديث: <span class="num">2026-12-15 14:10</span></p>
   </div>
 </footer>
 <div class="modal" id="login-modal" hidden>
@@ -2393,6 +2405,19 @@ OneSignalDeferred.push(async function (OneSignal) {
   await OneSignal.init({
     appId: "46d8487e-98da-43f3-a249-41e179507346",
     notifyButton: { enable: false },
+    promptOptions: {
+      slidedown: {
+        prompts: [{
+          type: 'push',
+          autoPrompt: true,
+          text: {
+            actionMessage: 'تفعّل إشعارات هزاع البلوشي؟ عشان يوصلك كل جديد من التلاوات أول ما ينزل.',
+            acceptButton: 'تفعيل الإشعارات',
+            cancelButton: 'بعدين'
+          }
+        }]
+      }
+    },
     allowLocalhostAsSecureOrigin: true,
     serviceWorkerPath: "/sw.js",
     serviceWorkerParam: { scope: "/" }
@@ -3874,6 +3899,125 @@ OneSignalDeferred.push(async function (OneSignal) {
   }
   load();
   window.addEventListener('load', function () { setTimeout(load, 1200); });
+})();
+
+</script>
+<script>
+/* mini.js — persistent mini player: keeps the last audio item across page loads */
+(function () {
+  var KEY = 'hazza-mini';
+  var bar, audio, toggle, titleEl, timeEl, range, closeBtn, curId = '';
+
+  function read() {
+    try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; }
+  }
+  function write(st) {
+    try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
+  }
+  function fmt(s) {
+    s = Math.max(0, Math.floor(s || 0));
+    var m = Math.floor(s / 60), r = s % 60;
+    return m + ':' + (r < 10 ? '0' : '') + r;
+  }
+
+  function build() {
+    if (bar) return;
+    bar = document.createElement('div');
+    bar.className = 'mini-bar';
+    bar.setAttribute('role', 'region');
+    bar.setAttribute('aria-label', 'mini player');
+    bar.innerHTML =
+      '<button class="mini-toggle" type="button" aria-label="play/pause">▶</button>' +
+      '<div class="mini-meta"><b class="mini-title"></b><span class="mini-time num">0:00</span></div>' +
+      '<input class="mini-range" type="range" min="0" max="1000" value="0" step="1" aria-label="seek">' +
+      '<button class="mini-close" type="button" aria-label="close">✕</button>';
+    document.body.appendChild(bar);
+
+    audio = document.createElement('audio');
+    audio.preload = 'metadata';
+    document.body.appendChild(audio);
+
+    toggle = bar.querySelector('.mini-toggle');
+    titleEl = bar.querySelector('.mini-title');
+    timeEl = bar.querySelector('.mini-time');
+    range = bar.querySelector('.mini-range');
+    closeBtn = bar.querySelector('.mini-close');
+
+    toggle.addEventListener('click', function () {
+      if (!audio.src) return;
+      if (audio.paused) { audio.play().catch(function () {}); } else { audio.pause(); }
+    });
+    closeBtn.addEventListener('click', function () {
+      try { audio.pause(); } catch (e) {}
+      try { localStorage.removeItem(KEY); } catch (e) {}
+      bar.classList.remove('on');
+      audio.removeAttribute('src');
+      curId = '';
+    });
+    range.addEventListener('input', function () {
+      if (!audio.duration) return;
+      audio.currentTime = (range.value / 1000) * audio.duration;
+      timeEl.textContent = fmt(audio.currentTime);
+    });
+    audio.addEventListener('timeupdate', function () {
+      if (audio.duration) {
+        range.value = Math.round((audio.currentTime / audio.duration) * 1000);
+        timeEl.textContent = fmt(audio.currentTime);
+      }
+      save(audio.currentTime, !audio.paused);
+    });
+    audio.addEventListener('play', function () { bar.classList.add('playing'); toggle.textContent = '❚❚'; });
+    audio.addEventListener('pause', function () { bar.classList.remove('playing'); toggle.textContent = '▶'; save(audio.currentTime, false); });
+    audio.addEventListener('ended', function () { bar.classList.remove('playing'); toggle.textContent = '▶'; });
+  }
+
+  function save(t, playing) {
+    var st = read();
+    if (!st || !st.src) return;
+    st.t = t || 0;
+    st.playing = !!playing;
+    st.ts = Date.now();
+    write(st);
+  }
+
+  function remember(el) {
+    if (!el || el.tagName !== 'AUDIO' || el === audio) return;
+    var card = el.closest ? el.closest('.card[data-id],.kids-card[data-id]') : null;
+    var src = el.currentSrc || el.src;
+    if (!src) return;
+    var t = card ? (card.querySelector('.m-title') || {}).textContent : '';
+    curId = card ? card.getAttribute('data-id') : '';
+    write({ id: curId, title: (t || '').trim(), src: src, t: el.currentTime || 0, playing: !el.paused, ts: Date.now() });
+    show({ id: curId, title: (t || '').trim(), src: src, t: el.currentTime || 0 });
+  }
+
+  function show(st) {
+    build();
+    titleEl.textContent = st.title || 'تلاوة';
+    bar.classList.add('on');
+    if (audio.getAttribute('src') !== st.src) {
+      audio.src = st.src;
+      audio.addEventListener('loadedmetadata', function once() {
+        audio.removeEventListener('loadedmetadata', once);
+        try { audio.currentTime = st.t || 0; } catch (e) {}
+        timeEl.textContent = fmt(st.t || 0);
+      });
+    }
+  }
+
+  document.addEventListener('play', function (e) { remember(e.target); }, true);
+
+  window.addEventListener('load', function () {
+    var st = read();
+    if (!st || !st.src) return;
+    if (Date.now() - (st.ts || 0) > 6 * 60 * 60 * 1000) return;
+    show(st);
+    if (st.playing) {
+      setTimeout(function () {
+        audio.play().catch(function () { bar.classList.add('paused'); });
+      }, 300);
+    }
+  });
 })();
 
 </script>
