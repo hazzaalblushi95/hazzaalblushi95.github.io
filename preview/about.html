@@ -401,14 +401,16 @@ html[data-theme="dark"] .badge{color:var(--gold)}
 @media(max-width:959px){
   .header-in{gap:8px}
   .brand{flex:1 1 auto;min-width:0;font-size:clamp(13.5px,3.7vw,18px);gap:8px}
-  .brand .badge{font-size:16px}
+  .brand .badge{width:16px;height:16px;vertical-align:-2px}
   .header-actions{flex:0 0 auto;gap:6px}
   .lang-switch,.theme-btn{flex:none}
 }
 
-/* small phones: drop the header play button and compact the switcher so the name fits */
-@media(max-width:560px){
+/* phones: drop the header play button (the hero already has it) so the name never squeezes */
+@media(max-width:760px){
   .header-actions .btn-dark{display:none}
+}
+@media(max-width:560px){
   .header-actions{gap:5px}
   .lang{padding:2px}
   .lang button{padding:4px 6px;font-size:12px}
