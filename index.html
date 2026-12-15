@@ -878,6 +878,9 @@ html[data-theme="dark"] .card .m-stats .st-k{color:#FF6B62}
 .m-act.m-like[aria-pressed="true"] svg{fill:var(--red);stroke:var(--red)}
 html[data-theme="dark"] .m-act.m-like[aria-pressed="true"]{border-color:#FF6B62;color:#FF6B62}
 html[data-theme="dark"] .m-act.m-like[aria-pressed="true"] svg{fill:#FF6B62;stroke:#FF6B62}
+.kids-card .m-stats{display:flex;align-items:center;gap:14px;margin-block-start:0;font-size:12.5px;line-height:1;color:var(--muted);font-variant-numeric:tabular-nums}
+.kids-card .m-stats .st-k{color:var(--red);font-weight:600}
+html[data-theme="dark"] .kids-card .m-stats .st-k{color:#FF6B62}
 
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -1024,17 +1027,17 @@ html[data-theme="dark"] .m-act.m-like[aria-pressed="true"] svg{fill:#FF6B62;stro
       <p class="kids-sub" data-i18n="ui.kids_sub">تلاوات تعليمية بصوت هادئ: معاني الكلمات، وجمل قصيرة، وآية آية.</p>
       <a class="section-link" href="recitations.html#panel-kids"><span data-i18n="ui.kids_cta">افتح ركن الأطفال</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a>
     </div>
-    <div class="kids-grid"><a class="kids-card" href="recitations.html#panel-kids">
+    <div class="kids-grid"><a class="kids-card" data-id="k001" data-kind="video" href="recitations.html#panel-kids">
         <span class="kids-thumb"><img src="https://github.com/hazzaalblushi95/hazzaalblushi95.github.io/releases/download/v1-kids/001-yasin-49-54.jpg" alt="" loading="lazy"></span>
         <span class="kids-name">سورة يس — الآيات ٤٩–٥٤ للشيخ هزاع البلوشي</span>
         <span class="kids-tag num">1:20</span>
       </a>
-      <a class="kids-card" href="recitations.html#panel-kids">
+      <a class="kids-card" data-id="k002" data-kind="video" href="recitations.html#panel-kids">
         <span class="kids-thumb"><img src="https://github.com/hazzaalblushi95/hazzaalblushi95.github.io/releases/download/v1-kids/002-muzzammil-20-live.jpg" alt="" loading="lazy"></span>
         <span class="kids-name">سورة المزمل — الآية ٢٠ (نسخة سينمائية) للشيخ هزاع البلوشي</span>
         <span class="kids-tag num">1:32</span>
       </a>
-      <a class="kids-card" href="recitations.html#panel-kids">
+      <a class="kids-card" data-id="k003" data-kind="video" href="recitations.html#panel-kids">
         <span class="kids-thumb"><img src="https://github.com/hazzaalblushi95/hazzaalblushi95.github.io/releases/download/v1-kids/003-muzzammil-20.jpg" alt="" loading="lazy"></span>
         <span class="kids-name">سورة المزمل — الآية ٢٠ للشيخ هزاع البلوشي</span>
         <span class="kids-tag num">1:32</span>
@@ -3989,7 +3992,7 @@ OneSignalDeferred.push(async function (OneSignal) {
   }
 
   function paint() {
-    var cards = document.querySelectorAll('.card[data-id]');
+    var cards = document.querySelectorAll('.card[data-id], .kids-card[data-id]');
     for (var i = 0; i < cards.length; i++) {
       var card = cards[i], id = card.getAttribute('data-id');
       var l = counts.listen[id] || 0, k = counts.likes[id] || 0;
