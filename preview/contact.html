@@ -699,6 +699,8 @@ body.modal-open{overflow:hidden}
 .kids-card:hover{transform:translateY(-2px);border-color:var(--ink)}
 .kids-thumb{display:grid;place-items:center;aspect-ratio:16/10;border-radius:12px;background:rgba(0,0,0,.05);color:var(--muted)}
 .kids-thumb svg{width:26px;height:26px}
+.kids-thumb img{width:100%;height:100%;object-fit:cover;border-radius:12px;display:block}
+.kids-thumb img.is-portrait{object-fit:contain;background:#0d0d0c}
 .kids-name{font-weight:600;font-size:.95rem}
 .kids-tag{justify-self:start;font-size:.72rem;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
 @media (max-width:720px){.kids-grid{grid-template-columns:1fr}}
@@ -2523,7 +2525,7 @@ OneSignalDeferred.push(async function (OneSignal) {
     var hash = (location.hash || '').replace('#', '');
     if (hash) {
       var want = group.querySelector('.panel#' + hash) || group.querySelector('.panel#' + hash.replace('-', ''));
-      var map = { video: 'panel-video', audio: 'panel-audio', prayer: 'panel-prayer', 'panel-video': 'panel-video', 'panel-audio': 'panel-audio', 'panel-prayer': 'panel-prayer' };
+      var map = { video: 'panel-video', audio: 'panel-audio', prayer: 'panel-prayer', kids: 'panel-kids', 'panel-video': 'panel-video', 'panel-audio': 'panel-audio', 'panel-prayer': 'panel-prayer', 'panel-kids': 'panel-kids' };
       var target = group.querySelector('.panel#' + (map[hash] || ''));
       if (target) {
         buttons.forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('aria-controls') === target.id)); });
@@ -2825,7 +2827,7 @@ OneSignalDeferred.push(async function (OneSignal) {
 
   /* ---------------- video posters: keep 16:9, never crop portrait clips ---------------- */
   (function fixPosters() {
-    var imgs = [].slice.call(document.querySelectorAll('.media--yt .m-poster, .media--kids .m-poster'));
+    var imgs = [].slice.call(document.querySelectorAll('.media--yt .m-poster, .media--kids .m-poster, .kids-thumb img'));
     imgs.forEach(function (img) {
       function mark() {
         if (!img.naturalWidth || !img.naturalHeight) return;
