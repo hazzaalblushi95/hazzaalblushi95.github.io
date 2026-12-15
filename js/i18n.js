@@ -9,6 +9,76 @@ window.I18N = {
 "en": "2013",
 "fr": "2013"
 },
+"ui.play": {
+"ar": "تشغيل",
+"en": "Play",
+"fr": "Lire"
+},
+"ui.pause": {
+"ar": "إيقاف",
+"en": "Pause",
+"fr": "Pause"
+},
+"ui.download": {
+"ar": "تحميل",
+"en": "Download",
+"fr": "Télécharger"
+},
+"ui.like": {
+"ar": "لايك",
+"en": "Like",
+"fr": "J'aime"
+},
+"ui.copy_link": {
+"ar": "نسخ الرابط",
+"en": "Copy link",
+"fr": "Copier le lien"
+},
+"ui.copied": {
+"ar": "تم نسخ الرابط",
+"en": "Link copied",
+"fr": "Lien copié"
+},
+"ui.more": {
+"ar": "المزيد",
+"en": "More",
+"fr": "Plus"
+},
+"ui.views": {
+"ar": "مشاهدة",
+"en": "views",
+"fr": "vues"
+},
+"ui.listens": {
+"ar": "استماع",
+"en": "listens",
+"fr": "écoutes"
+},
+"ui.updated": {
+"ar": "آخر تحديث:",
+"en": "Last updated:",
+"fr": "Dernière mise à jour :"
+},
+"ui.login": {
+"ar": "دخول",
+"en": "Log in",
+"fr": "Connexion"
+},
+"ui.auto": {
+"ar": "تلقائي",
+"en": "Auto",
+"fr": "Auto"
+},
+"ui.published": {
+"ar": "منشور",
+"en": "Published",
+"fr": "Publié"
+},
+"ui.no_media": {
+"ar": "الملف لسه ما اترفعش",
+"en": "This file isn't uploaded yet",
+"fr": "Ce fichier n'est pas encore publié"
+},
 "site.name": {
 "ar": "هزاع البلوشي",
 "en": "Hazza Al Blushi",
@@ -378,11 +448,6 @@ window.I18N = {
 "ar": "قريباً",
 "en": "Coming soon",
 "fr": "Bientôt"
-},
-"ui.play": {
-"ar": "تشغيل",
-"en": "Play",
-"fr": "Lire"
 },
 "ui.now_playing": {
 "ar": "قيد التشغيل",
