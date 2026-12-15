@@ -3731,6 +3731,14 @@ OneSignalDeferred.push(async function (OneSignal) {
   }
   function del(path) { try { return fetch(DB + path, { method: 'DELETE' }); } catch (e) { return null; } }
 
+  function lab(kind) {
+    var L = (document.documentElement.lang || 'ar').slice(0, 2);
+    var d = { ar: { a: 'استماع', v: 'مشاهدة' }, en: { a: 'listens', v: 'views' }, fr: { a: 'écoutes', v: 'vues' } }[L] || { a: 'استماع', v: 'مشاهدة' };
+    if (kind === 'audio') return d.a;
+    if (kind === 'yt' || kind === 'video') return d.v;
+    return '';
+  }
+
   function paint() {
     var cards = document.querySelectorAll('.card[data-id]');
     for (var i = 0; i < cards.length; i++) {
@@ -3740,7 +3748,8 @@ OneSignalDeferred.push(async function (OneSignal) {
       if (!host) continue;
       var el = card.querySelector('.m-stats');
       if (!el) { el = document.createElement('span'); el.className = 'm-stats'; host.appendChild(el); }
-      el.textContent = '▶ ' + fmt(l) + ' · ♥ ' + fmt(k);
+      var lb = lab(card.getAttribute('data-kind') || '');
+      el.textContent = '▶ ' + fmt(l) + (lb ? ' ' + lb : '') + ' · ♥ ' + fmt(k);
     }
     var v = document.querySelector('[data-visits]');
     if (v) v.textContent = fmt(counts.visits);
