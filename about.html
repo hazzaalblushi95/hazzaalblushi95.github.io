@@ -1083,6 +1083,7 @@ html[data-theme="dark"] .footer .foot-visits b{color:#EDEAE3}
       <span class="en">hazzaalblushi95</span>
     </div>
     <p class="foot-visits"><span data-i18n="ui.visits_pre">زار هذا الموقع نحو أكثر من</span> <b class="num" data-visits>—</b> <span data-i18n="ui.visits_post">زائر</span></p>
+    <p class="foot-visits"><span data-i18n="ui.listens_total">إجمالي الاستماعات لكل التلاوات:</span> <b class="num" data-listens-total>—</b></p>
   </div>
 </footer>
 <div class="modal" id="login-modal" hidden>
@@ -1660,6 +1661,11 @@ window.I18N = {
 "ar": "زائر",
 "en": "visitors have visited this site",
 "fr": "visiteurs ont visité ce site"
+},
+"ui.listens_total": {
+"ar": "إجمالي الاستماعات لكل التلاوات:",
+"en": "Total listens across all recitations:",
+"fr": "Total des écoutes, toutes récitations :"
 },
 "ui.pages": {
 "ar": "الصفحات",
@@ -3822,6 +3828,10 @@ OneSignalDeferred.push(async function (OneSignal) {
     }
     var v = document.querySelector('[data-visits]');
     if (v) v.textContent = fmt(counts.visits);
+    var tot = 0;
+    for (var key in counts.listen) { if (counts.listen[key]) tot += counts.listen[key]; }
+    var te = document.querySelector('[data-listens-total]');
+    if (te) te.textContent = fmt(tot);
   }
 
   function load() {
