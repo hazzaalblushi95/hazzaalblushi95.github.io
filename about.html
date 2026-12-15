@@ -1148,7 +1148,7 @@ html[data-theme="dark"] .mini-bar{background:#14140F;border-color:rgba(255,255,2
     </div>
     <p class="foot-visits"><span data-i18n="ui.visits_pre">زار هذا الموقع نحو أكثر من</span> <b class="num" data-visits>—</b> <span data-i18n="ui.visits_post">زائر</span></p>
     <p class="foot-visits"><span data-i18n="ui.listens_total">إجمالي الاستماعات لكل التلاوات:</span> <b class="num" data-listens-total>—</b></p>
-    <p class="foot-build">آخر تحديث: <span class="num">2026-12-15 14:37</span></p>
+    <p class="foot-build">آخر تحديث: <span class="num">2026-12-15 14:40</span></p>
   </div>
 </footer>
 <div class="player" role="region" aria-label="Player">
@@ -3668,6 +3668,27 @@ OneSignalDeferred.push(async function (OneSignal) {
     }
 
     var actions = buildActions(card, data, toggle);
+
+    /* direct path: play through the global #audio element so playback survives navigation */
+    var gAudio = document.getElementById('audio');
+    if (gAudio && data.kind !== 'yt') {
+      actions.playBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        var src = card.dataset.src || data.src;
+        if (!src) { document.title = 'PLAYERR: no src'; return; }
+        if (gAudio.getAttribute('src') !== src) gAudio.setAttribute('src', src);
+        if (gAudio.paused) {
+          var pr = gAudio.play();
+          if (pr && pr.catch) pr.catch(function (err) { document.title = 'PLAYERR: ' + (err && err.message); });
+        } else {
+          gAudio.pause();
+        }
+      }, true);
+      gAudio.addEventListener('play', function () { card.classList.add('is-playing'); }, false);
+      gAudio.addEventListener('pause', function () { card.classList.remove('is-playing'); }, false);
+      gAudio.addEventListener('error', function () { document.title = 'PLAYERR: ' + (gAudio.error && gAudio.error.code); }, false);
+    }
     var head = card.querySelector('.m-head');
     if (head && head.parentNode) head.parentNode.insertBefore(actions.row, head.nextSibling);
     else card.appendChild(actions.row);
