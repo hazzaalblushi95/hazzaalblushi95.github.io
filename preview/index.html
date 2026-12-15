@@ -699,6 +699,8 @@ body.modal-open{overflow:hidden}
 .kids-card:hover{transform:translateY(-2px);border-color:var(--ink)}
 .kids-thumb{display:grid;place-items:center;aspect-ratio:16/10;border-radius:12px;background:rgba(0,0,0,.05);color:var(--muted)}
 .kids-thumb svg{width:26px;height:26px}
+.kids-thumb img{width:100%;height:100%;object-fit:cover;border-radius:12px;display:block}
+.kids-thumb img.is-portrait{object-fit:contain;background:#0d0d0c}
 .kids-name{font-weight:600;font-size:.95rem}
 .kids-tag{justify-self:start;font-size:.72rem;padding:3px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
 @media (max-width:720px){.kids-grid{grid-template-columns:1fr}}
@@ -920,25 +922,23 @@ html[data-theme="dark"] .notif-pill{background:#FFFFFF;color:#111110;border-colo
       <span class="kids-kicker" data-i18n="ui.kids_kicker">للصغار</span>
       <h2 class="kids-title" data-i18n="ui.kids_title">ركن الأطفال</h2>
       <p class="kids-sub" data-i18n="ui.kids_sub">تلاوات تعليمية بصوت هادئ: معاني الكلمات، وجمل قصيرة، وآية آية.</p>
-      <a class="section-link" href="edu.html"><span data-i18n="ui.kids_cta">افتح ركن الأطفال</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a>
+      <a class="section-link" href="recitations.html#panel-kids"><span data-i18n="ui.kids_cta">افتح ركن الأطفال</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg></a>
     </div>
-    <div class="kids-grid">
-      <a class="kids-card is-soon" href="edu.html">
-        <span class="kids-thumb"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg></span>
-        <span class="kids-name" data-i18n="ui.kids_card1">تفسير قصار السور</span>
-        <span class="kids-tag" data-i18n="ui.soon">قريبًا</span>
+    <div class="kids-grid"><a class="kids-card" href="recitations.html#panel-kids">
+        <span class="kids-thumb"><img src="https://github.com/hazzaalblushi95/hazzaalblushi95.github.io/releases/download/v1-kids/001-yasin-49-54.jpg" alt="" loading="lazy"></span>
+        <span class="kids-name">سورة يس — الآيات ٤٩–٥٤</span>
+        <span class="kids-tag num">1:20</span>
       </a>
-      <a class="kids-card is-soon" href="edu.html">
-        <span class="kids-thumb"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg></span>
-        <span class="kids-name" data-i18n="ui.kids_card2">كلمات ومعاني</span>
-        <span class="kids-tag" data-i18n="ui.soon">قريبًا</span>
+      <a class="kids-card" href="recitations.html#panel-kids">
+        <span class="kids-thumb"><img src="https://github.com/hazzaalblushi95/hazzaalblushi95.github.io/releases/download/v1-kids/002-muzzammil-20-live.jpg" alt="" loading="lazy"></span>
+        <span class="kids-name">سورة المزمل — الآية ٢٠ (نسخة سينمائية)</span>
+        <span class="kids-tag num">1:32</span>
       </a>
-      <a class="kids-card is-soon" href="edu.html">
-        <span class="kids-thumb"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg></span>
-        <span class="kids-name" data-i18n="ui.kids_card3">كيف أتلو؟</span>
-        <span class="kids-tag" data-i18n="ui.soon">قريبًا</span>
-      </a>
-    </div>
+      <a class="kids-card" href="recitations.html#panel-kids">
+        <span class="kids-thumb"><img src="https://github.com/hazzaalblushi95/hazzaalblushi95.github.io/releases/download/v1-kids/003-muzzammil-20.jpg" alt="" loading="lazy"></span>
+        <span class="kids-name">سورة المزمل — الآية ٢٠</span>
+        <span class="kids-tag num">1:32</span>
+      </a></div>
   </div>
 </section>
 
@@ -2677,7 +2677,7 @@ OneSignalDeferred.push(async function (OneSignal) {
     var hash = (location.hash || '').replace('#', '');
     if (hash) {
       var want = group.querySelector('.panel#' + hash) || group.querySelector('.panel#' + hash.replace('-', ''));
-      var map = { video: 'panel-video', audio: 'panel-audio', prayer: 'panel-prayer', 'panel-video': 'panel-video', 'panel-audio': 'panel-audio', 'panel-prayer': 'panel-prayer' };
+      var map = { video: 'panel-video', audio: 'panel-audio', prayer: 'panel-prayer', kids: 'panel-kids', 'panel-video': 'panel-video', 'panel-audio': 'panel-audio', 'panel-prayer': 'panel-prayer', 'panel-kids': 'panel-kids' };
       var target = group.querySelector('.panel#' + (map[hash] || ''));
       if (target) {
         buttons.forEach(function (b) { b.setAttribute('aria-selected', String(b.getAttribute('aria-controls') === target.id)); });
@@ -2979,7 +2979,7 @@ OneSignalDeferred.push(async function (OneSignal) {
 
   /* ---------------- video posters: keep 16:9, never crop portrait clips ---------------- */
   (function fixPosters() {
-    var imgs = [].slice.call(document.querySelectorAll('.media--yt .m-poster, .media--kids .m-poster'));
+    var imgs = [].slice.call(document.querySelectorAll('.media--yt .m-poster, .media--kids .m-poster, .kids-thumb img'));
     imgs.forEach(function (img) {
       function mark() {
         if (!img.naturalWidth || !img.naturalHeight) return;
