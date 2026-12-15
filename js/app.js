@@ -51,6 +51,11 @@
       if (entry && entry[lang]) el.setAttribute(spec[0], entry[lang]);
     });
 
+    document.querySelectorAll('[data-t-ar]').forEach(function (el) {
+      var v = el.getAttribute('data-t-' + lang);
+      if (v) el.textContent = v;
+    });
+
     var titleKey = document.body.getAttribute('data-title');
     if (titleKey && I18N[titleKey]) {
       var name = (I18N['site.name'] || {})[lang] || '';
