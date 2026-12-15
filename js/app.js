@@ -668,13 +668,7 @@
     }).then(function () { paintNotif(); ensureSub(); }, function () { paintNotif(); });
   }
   if (notifBtns.length) {
-    /* v4: network-first service worker; ask it to update on every load so a new
-       deploy is picked up on the next reload */
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js').then(function (reg) {
-        if (reg && reg.update) reg.update();
-      }).catch(function () {});
-    }
+    /* v5: no site service worker — the old caching worker is retired */
     notifBtns.forEach(function (btn) {
       btn.addEventListener('click', function () {
         if (!('Notification' in window)) return;
