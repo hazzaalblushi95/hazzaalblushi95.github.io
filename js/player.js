@@ -286,6 +286,12 @@
       slot.className = 'm-slot';
       poster.parentNode.insertBefore(slot, poster);
       slot.appendChild(poster);
+    } else if (data.kind === 'video' || data.kind === 'yt') {
+      slot = document.createElement('div');
+      slot.className = 'm-slot m-slot--bare';
+      var hd = card.querySelector('.m-head');
+      if (hd && hd.parentNode) hd.parentNode.insertBefore(slot, hd.nextSibling);
+      else card.insertBefore(slot, card.firstChild);
     }
     (slot || card).appendChild(stage);
 
