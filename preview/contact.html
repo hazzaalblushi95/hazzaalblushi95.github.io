@@ -878,6 +878,9 @@ html[data-theme="dark"] .card .m-stats .st-k{color:#FF6B62}
 .m-act.m-like[aria-pressed="true"] svg{fill:var(--red);stroke:var(--red)}
 html[data-theme="dark"] .m-act.m-like[aria-pressed="true"]{border-color:#FF6B62;color:#FF6B62}
 html[data-theme="dark"] .m-act.m-like[aria-pressed="true"] svg{fill:#FF6B62;stroke:#FF6B62}
+.kids-card .m-stats{display:flex;align-items:center;gap:14px;margin-block-start:0;font-size:12.5px;line-height:1;color:var(--muted);font-variant-numeric:tabular-nums}
+.kids-card .m-stats .st-k{color:var(--red);font-weight:600}
+html[data-theme="dark"] .kids-card .m-stats .st-k{color:#FF6B62}
 
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -3796,7 +3799,7 @@ OneSignalDeferred.push(async function (OneSignal) {
   }
 
   function paint() {
-    var cards = document.querySelectorAll('.card[data-id]');
+    var cards = document.querySelectorAll('.card[data-id], .kids-card[data-id]');
     for (var i = 0; i < cards.length; i++) {
       var card = cards[i], id = card.getAttribute('data-id');
       var l = counts.listen[id] || 0, k = counts.likes[id] || 0;
