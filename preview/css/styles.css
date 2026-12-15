@@ -915,3 +915,10 @@ html[data-theme="dark"] .mini-bar{background:#14140F;border-color:rgba(255,255,2
 .m-slot>.m-stage .mp-transport{gap:2px;padding:4px 8px}
 .m-slot>.m-stage .mp-btn{width:34px;height:34px}
 .m-slot--bare{aspect-ratio:16/9;background:#0a0a09;border-radius:14px;overflow:hidden}
+
+/* long Latin brand name must show in full (EN/FR) without wrapping */
+html[lang="en"] .brand,html[lang="fr"] .brand{font-size:17px}
+html[lang="en"] .brand > span[data-i18n="site.name"],html[lang="fr"] .brand > span[data-i18n="site.name"]{overflow:visible;text-overflow:clip}
+@media(max-width:520px){
+  html[lang="en"] .brand,html[lang="fr"] .brand{font-size:15px}
+}
