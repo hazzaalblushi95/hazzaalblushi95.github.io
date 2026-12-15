@@ -276,25 +276,13 @@
     else card.appendChild(actions.row);
 
     var stage = buildStage(card, data);
-    /* put the player in the cover slot itself (no second poster block below) */
+    /* the cover stays where it is; the player opens in its own block right below it */
     var poster = card.querySelector('.m-poster');
-    var slot = null;
     if (poster && poster.parentNode) {
-      slot = document.createElement('div');
-      slot.className = 'm-slot';
-      poster.parentNode.insertBefore(slot, poster);
-      slot.appendChild(poster);
-    } else if (card.querySelector('.kids-thumb')) {
-      slot = card.querySelector('.kids-thumb');
-      slot.classList.add('m-slot');
-    } else if (data.kind === 'video' || data.kind === 'yt') {
-      slot = document.createElement('div');
-      slot.className = 'm-slot m-slot--bare';
-      var hd = card.querySelector('.m-head');
-      if (hd && hd.parentNode) hd.parentNode.insertBefore(slot, hd.nextSibling);
-      else card.insertBefore(slot, card.firstChild);
+      poster.parentNode.insertBefore(stage, poster.nextSibling);
+    } else {
+      card.appendChild(stage);
     }
-    (slot || card).appendChild(stage);
 
     if (data.kind === 'yt') {
       var frame = stage.querySelector('.yt-frame');
