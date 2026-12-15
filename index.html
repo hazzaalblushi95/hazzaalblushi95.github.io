@@ -858,6 +858,15 @@ html[data-theme="dark"] .bio-num{background:var(--gold);color:#0D0D0D}
 html[data-theme="dark"] .bio-chips li{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.13);color:#EDEAE3}
 .foot-visits{font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
 .foot-visits b{font-weight:600;color:var(--ink)}
+/* flags grid */
+.bio-flaggrid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(92px,1fr));gap:10px}
+@media(min-width:900px){.bio-flaggrid{grid-template-columns:repeat(auto-fit,minmax(104px,1fr))}}
+.bio-flaggrid .fl{display:flex;flex-direction:column;align-items:center;gap:7px;text-align:center;padding:10px 6px;background:var(--cream);border:1px solid var(--line);border-radius:12px}
+html[data-theme="dark"] .bio-flaggrid .fl{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.13)}
+.bio-flaggrid img{width:28px;height:20px;object-fit:cover;border-radius:3px;box-shadow:0 0 0 1px rgba(13,13,13,.10),0 1px 3px rgba(13,13,13,.14);background:#fff;flex:none}
+html[data-theme="dark"] .bio-flaggrid img{box-shadow:0 0 0 1px rgba(255,255,255,.35),0 1px 3px rgba(0,0,0,.5)}
+.bio-flaggrid span{font-size:12.5px;font-weight:600;line-height:1.3;color:var(--ink-soft)}
+html[data-theme="dark"] .bio-flaggrid span{color:#EDEAE3}
 
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any">
