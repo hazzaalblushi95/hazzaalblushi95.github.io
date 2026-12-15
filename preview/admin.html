@@ -2335,6 +2335,17 @@ window.MEDIA_MANIFEST = {
     }
     notifBtns.forEach(function (btn) {
       btn.addEventListener('click', function () {
+        if (window.OneSignalDeferred) {
+          window.OneSignalDeferred.push(async function (OneSignal) {
+            try {
+              await OneSignal.Notifications.requestPermission();
+              await OneSignal.User.PushSubscription.optIn();
+            } catch (e) {}
+            paintNotif();
+          });
+          setTimeout(paintNotif, 1200);
+          return;
+        }
         if (!('Notification' in window)) return;
         Notification.requestPermission().then(function () { paintNotif(); });
       });
