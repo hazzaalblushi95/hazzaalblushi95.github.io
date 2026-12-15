@@ -3395,7 +3395,7 @@ OneSignalDeferred.push(async function (OneSignal) {
         }
         closeOpen({ close: function () { frame.innerHTML = ''; } });
         var ifr = document.createElement('iframe');
-        var ytBase = data.yt + (data.yt.indexOf('?') > -1 ? '&' : '?') + 'autoplay=1&rel=0&enablejsapi=1&fs=0';
+        var ytBase = data.yt + (data.yt.indexOf('?') > -1 ? '&' : '?') + 'autoplay=1&rel=0&enablejsapi=1&fs=0&origin=' + encodeURIComponent(location.origin);
         ifr.src = ytBase;
         ifr.title = data.title || '';
         ifr.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share';
