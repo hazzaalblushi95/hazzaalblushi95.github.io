@@ -84,6 +84,16 @@ window.I18N = {
 "en": "Recitation",
 "fr": "Récitation"
 },
+"ui.tab_prev": {
+"ar": "السابق",
+"en": "Previous",
+"fr": "Précédent"
+},
+"ui.tab_next": {
+"ar": "التالي",
+"en": "Next",
+"fr": "Suivant"
+},
 "site.name": {
 "ar": "هزاع البلوشي",
 "en": "Hazza Al Blushi",
