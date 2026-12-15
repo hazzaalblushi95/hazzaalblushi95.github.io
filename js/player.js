@@ -135,6 +135,7 @@
       menu.hidden = true;
       moreBtn.setAttribute('aria-expanded', 'false');
       var done = function () { toast(t('ui.copied', 'تم نسخ الرابط')); };
+      toast(t('ui.copied', 'تم نسخ الرابط'));
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(url).then(done, done);
       } else {
