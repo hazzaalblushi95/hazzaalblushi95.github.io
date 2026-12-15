@@ -717,6 +717,23 @@ body.modal-open{overflow:hidden}
 .admin-token-row .field-input{flex:1 1 240px}
 .card.media--pub{text-decoration:none;color:inherit}
 
+/* ---- google soon + notifications pill ---- */
+.modal-opt.is-soon{opacity:.62;cursor:not-allowed}
+.soon-tag{margin-inline-start:auto;font-size:.72rem;padding:2px 9px;border-radius:999px;border:1px solid var(--line);color:var(--muted)}
+.notif-pill{display:inline-flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-size:.84rem;cursor:pointer;transition:border-color .2s var(--ease),background .2s var(--ease)}
+.notif-pill svg{width:16px;height:16px}
+.notif-pill:hover{border-color:var(--ink)}
+.notif-pill[data-state="on"]{border-color:#1a7f37;color:#1a7f37}
+.notif-pill[data-state="blocked"],.notif-pill[data-state="unsupported"]{opacity:.55;cursor:not-allowed}
+@media (max-width:760px){.notif-pill span{display:none}.notif-pill{padding:9px 11px}}
+
+/* ---- hero notifications cta ---- */
+.notif-cta{display:inline-flex;align-items:center;gap:9px;padding:12px 18px;border-radius:999px;border:1px dashed var(--line);background:transparent;color:var(--ink);font:inherit;font-size:.9rem;cursor:pointer;transition:border-color .2s var(--ease),background .2s var(--ease)}
+.notif-cta svg{width:17px;height:17px}
+.notif-cta:hover{border-color:var(--ink);background:rgba(0,0,0,.03)}
+.notif-cta[data-state="on"]{border-style:solid;border-color:#1a7f37;color:#1a7f37}
+.notif-cta[data-state="blocked"],.notif-cta[data-state="unsupported"]{opacity:.55;cursor:not-allowed}
+
 </style>
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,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">
 <link rel="icon" type="image/png" sizes="16x16" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAIAAACQkWg2AAABCGlDQ1BJQ0MgUHJvZmlsZQAAeJxjYGA8wQAELAYMDLl5JUVB7k4KEZFRCuwPGBiBEAwSk4sLGHADoKpv1yBqL+viUYcLcKakFicD6Q9ArFIEtBxopAiQLZIOYWuA2EkQtg2IXV5SUAJkB4DYRSFBzkB2CpCtkY7ETkJiJxcUgdT3ANk2uTmlyQh3M/Ck5oUGA2kOIJZhKGYIYnBncAL5H6IkfxEDg8VXBgbmCQixpJkMDNtbGRgkbiHEVBYwMPC3MDBsO48QQ4RJQWJRIliIBYiZ0tIYGD4tZ2DgjWRgEL7AwMAVDQsIHG5TALvNnSEfCNMZchhSgSKeDHkMyQx6QJYRgwGDIYMZAKbWPz9HbOBQAAAC3ElEQVR4nCXLXWxTZRgH8P/znrenp+vWraWl1HYwP2YUxWVDkMTNIZkmA26MMZiFRDGKUa68UcON3ghXfsQEjBFBiTExXCjGxIQQw8IkyodaNgYGljDaTNkG3Wl72vP5PF74u//RzWsXyFAkCJ0WEnGv6QhBmMHMzCwCZgYgAiIBKRHhMLp48NDPz+1ZODWZXLMaEYMFhiatwQwiAohIKaUUqXh3qnLqbMwyR4981L5jL527ZHWl4j1phFFUb5qplJASQFggUMrQke93ri3MfHq09ucVt+Fk1vc3K9Xq6cnlPy7nNg109q3LbhpkwDA1h1HkeTpstgpbNnb1Fn23NXzog1hct+sNu1ItPTtaembrmTfecd7/MJFfreLm+tcmspsHlZVNXz1+Qqc6dv50vCO/qvrLOas79djre+wb88HSndLYqNlbiKV72FAzX3zLbVcHTrs+d2vo3X1+vdFcWFy8WA59P7txw8L0teLWYQrCx1/d7bfdlb/nzFVpz25ot7YSS1ipdaXA81P39v574bKVzxWHn9h2YH8il3Xt+uT+g0HdMbMZI27eMzairEx6cXp25rOvvH9uX//6hF2dLwwNzH7+zY/jE8vl6UdeemHDKxPJfO7FqZODb+0FM92a+6ty9vfT+96O61jmwf7Mw/12eZYj9Dz0ANfsKOT5yamnDh9Yu/1p9oPA81XgtEojm3ed+aHw5JaxYx8PvPnyQvlS345tI5+8J8qAVtu/P3rf8+Nh2w1cT0Ro7spvkR8k1+Sufvnd9OFjSlQi3TN+8ojWOmq2fLuhkx32zQolrGRfMfQ8LSxK6/by3ft37bTyWfGDmKHdmn176rwRtwKn5S7VdGciO/QoQCKg6+VfAYAIIvHuLgL5K7YAoeN0lYochaHnk2FwxKHvAaQBABARAtyaTURkGADMTLq1YoNAROz5IgJAhDULEwgAi/yfwQwg8iIQQSAiAhEICQnkP71md9Yg2WtyAAAAAElFTkSuQmCC">
@@ -756,6 +773,10 @@ body.modal-open{overflow:hidden}
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5-11-6.5Z"/></svg>
         <span data-i18n="ui.listen">استمع</span>
       </a>
+      <button class="notif-pill" type="button" data-notif aria-live="polite">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8.5a6 6 0 1 0-12 0c0 5-2 6.5-2 6.5h16s-2-1.5-2-6.5Z"/><path d="M10.3 19a2 2 0 0 0 3.4 0"/></svg>
+        <span data-i18n="ui.notif_off">فعّل الإشعارات</span>
+      </button>
       <button class="burger" type="button" aria-expanded="false" aria-label="Menu">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
@@ -894,9 +915,10 @@ body.modal-open{overflow:hidden}
     <button class="modal-x" type="button" data-login-close aria-label="close">&times;</button>
     <h3 class="modal-title" id="login-title" data-i18n="ui.login_title">الدخول</h3>
     <p class="modal-sub" data-i18n="ui.login_sub">سجّل الدخول عشان تحفظ تلاواتك المفضلة وإعداداتك على الجهاز.</p>
-    <button class="modal-opt modal-opt--main" type="button" data-login-google>
+    <button class="modal-opt modal-opt--main is-soon" type="button" data-login-google disabled aria-disabled="true">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.3-.2-1.9H12v3.7h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3Z"/><path fill="#34A853" d="M12 22c2.7 0 5-1 6.6-2.5l-3.2-2.5c-.9.6-2 1-3.4 1-2.6 0-4.8-1.7-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22Z"/><path fill="#FBBC05" d="M6.4 13.9a6 6 0 0 1 0-3.8V7.5H3.1a10 10 0 0 0 0 9l3.3-2.6Z"/><path fill="#EA4335" d="M12 6c1.5 0 2.8.5 3.8 1.5l2.8-2.8A10 10 0 0 0 3.1 7.5l3.3 2.6C7.2 7.7 9.4 6 12 6Z"/></svg>
       <span data-i18n="ui.login_google">تسجيل الدخول بجوجل</span>
+      <span class="soon-tag" data-i18n="ui.soon">قريبًا</span>
     </button>
     <button class="modal-opt" type="button" data-login-guest>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.9-3.4 3.6-5.2 7-5.2s6.1 1.8 7 5.2"/></svg>
@@ -1062,6 +1084,26 @@ window.I18N = {
 "ar": "أدعية مأثورة تُقرأ وتُسمع.",
 "en": "Traditional supplications, to read and to hear.",
 "fr": "Invocations traditionnelles, à lire et à écouter."
+},
+"ui.notif_off": {
+"ar": "فعّل الإشعارات",
+"en": "Enable notifications",
+"fr": "Activer les notifications"
+},
+"ui.notif_on": {
+"ar": "الإشعارات مفعّلة",
+"en": "Notifications on",
+"fr": "Notifications activées"
+},
+"ui.notif_blocked": {
+"ar": "الإشعارات محجوبة",
+"en": "Notifications blocked",
+"fr": "Notifications bloquées"
+},
+"ui.notif_unsupported": {
+"ar": "المتصفح لا يدعم الإشعارات",
+"en": "Browser unsupported",
+"fr": "Navigateur non compatible"
 },
 "ui.admin_title": {
 "ar": "لوحة النشر",
@@ -1985,10 +2027,10 @@ window.MEDIA_MANIFEST = {
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { toastEl.classList.remove('on'); }, 2600);
   }
-  function t(key) {
+  function t(key, fb) {
     var lang = document.documentElement.getAttribute('lang') || 'ar';
     var entry = I18N[key];
-    return (entry && entry[lang]) || (entry && entry.ar) || '';
+    return (entry && entry[lang]) || (entry && entry.ar) || fb || '';
   }
 
   /* ---------------- tabs ---------------- */
@@ -2268,28 +2310,34 @@ window.MEDIA_MANIFEST = {
   }
 
   /* ---------------- notifications ---------------- */
-  var notifBtn = document.querySelector('[data-notif]');
+  var notifBtns = [].slice.call(document.querySelectorAll('[data-notif]'));
+  var notifBtn = notifBtns[0];
   function paintNotif() {
-    if (!notifBtn) return;
+    if (!notifBtns.length) return;
+    notifBtns.forEach(function (btn) { paintOne(btn); });
+  }
+  function paintOne(notifBtn) {
     var label = notifBtn.querySelector('span');
     var state = 'off';
     if (!('Notification' in window) || !('serviceWorker' in navigator)) state = 'unsupported';
     else if (Notification.permission === 'granted') state = 'on';
     else if (Notification.permission === 'denied') state = 'blocked';
     if (label) {
-      label.textContent = state === 'on' ? t('ui.notif_on') : state === 'blocked' ? t('ui.notif_blocked')
-        : state === 'unsupported' ? t('ui.notif_unsupported') : t('ui.notif_off');
+      label.textContent = state === 'on' ? t('ui.notif_on', 'الإشعارات مفعّلة') : state === 'blocked' ? t('ui.notif_blocked', 'الإشعارات محجوبة')
+        : state === 'unsupported' ? t('ui.notif_unsupported', 'المتصفح لا يدعم الإشعارات') : t('ui.notif_off', 'فعّل الإشعارات');
     }
     notifBtn.setAttribute('data-state', state);
     notifBtn.disabled = (state === 'blocked' || state === 'unsupported');
   }
-  if (notifBtn) {
+  if (notifBtns.length) {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('sw.js').catch(function () {});
     }
-    notifBtn.addEventListener('click', function () {
-      if (!('Notification' in window)) return;
-      Notification.requestPermission().then(function () { paintNotif(); });
+    notifBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (!('Notification' in window)) return;
+        Notification.requestPermission().then(function () { paintNotif(); });
+      });
     });
   }
   /* OneSignal hook: after the app is created, load their SDK here and call
