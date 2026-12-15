@@ -592,7 +592,7 @@ html[data-theme="dark"] .m-copy:hover,html[data-theme="dark"] .mp-pop button:hov
 .mp-head .mp-title{direction:inherit}
 
 /* media cards take the full row: they hold a player */
-.grid .media{grid-column:1/-1}
+.grid .media:not([data-kind="audio"]){grid-column:1/-1}
 @media(max-width:600px){
   .mp-overlay{padding:8px 10px 10px}
   .mp-overlay .mp-line{flex-wrap:wrap;gap:4px}
