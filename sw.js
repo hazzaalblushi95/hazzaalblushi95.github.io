@@ -1,3 +1,4 @@
+/* v2 — 2026-12-15: notification clicks always open the home page */
 /* Service worker for Hazza Al Blushi — present so the site can receive web push.
    OneSignal hook point: once the OneSignal app is created, import their worker
    with importScripts('https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.sw.js')
@@ -14,5 +15,15 @@ self.addEventListener('push', function (event) {
 });
 self.addEventListener('notificationclick', function (event) {
   event.notification.close();
-  event.waitUntil(clients.openWindow('/'));
+  var target = '/';
+  event.waitUntil((async function () {
+    var all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (var i = 0; i < all.length; i++) {
+      if (all[i].url.indexOf(self.location.origin) === 0 && 'focus' in all[i]) {
+        try { await all[i].navigate(target); } catch (e) {}
+        return all[i].focus();
+      }
+    }
+    return self.clients.openWindow(target);
+  })());
 });
