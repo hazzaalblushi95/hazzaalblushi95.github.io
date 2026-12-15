@@ -1397,6 +1397,11 @@ window.I18N = {
 "en": "Notifications on",
 "fr": "Notifications activées"
 },
+"ui.notif_paused": {
+"ar": "الإشعارات متوقفة",
+"en": "Notifications off",
+"fr": "Notifications désactivées"
+},
 "ui.notif_blocked": {
 "ar": "الإشعارات محجوبة من المتصفح",
 "en": "Notifications blocked by the browser",
@@ -3114,12 +3119,32 @@ OneSignalDeferred.push(async function (OneSignal) {
       new Promise(function (res) { setTimeout(function () { res(null); }, timeoutMs || 8000); })
     ]);
   }
+  var NOTIF_PAUSED = 'hazza-notif-paused';
+  function isPaused() {
+    try { return localStorage.getItem(NOTIF_PAUSED) === '1'; } catch (e) { return false; }
+  }
+  function setPaused(v) {
+    try { if (v) localStorage.setItem(NOTIF_PAUSED, '1'); else localStorage.removeItem(NOTIF_PAUSED); } catch (e) {}
+  }
   function readSub(OS) {
     try {
       sub.ready = true;
       sub.id = OS.User.PushSubscription.id || null;
-      sub.on = !!OS.User.PushSubscription.optedIn || !!sub.id;
+      sub.on = !!OS.User.PushSubscription.optedIn;
     } catch (e) { sub.ready = true; sub.on = false; }
+  }
+  function unsubscribeNow() {
+    osReady(9000).then(function (OS) {
+      if (!OS) return null;
+      var ps = OS.User && OS.User.PushSubscription;
+      var p = (ps && typeof ps.optOut === 'function') ? Promise.resolve(ps.optOut()) : Promise.resolve();
+      return p.then(function () {
+        try { if (typeof OS.setSubscription === 'function') OS.setSubscription(false); } catch (e) {}
+        setPaused(true);
+        readSub(OS);
+        sub.on = false;
+      });
+    }).then(function () { paintNotif(); }, function () { paintNotif(); });
   }
   function paintNotif() {
     if (!notifBtns.length) return;
@@ -3130,8 +3155,9 @@ OneSignalDeferred.push(async function (OneSignal) {
     var state = 'off';
     if (!('Notification' in window) || !('serviceWorker' in navigator)) state = 'unsupported';
     else if (Notification.permission === 'denied') state = 'blocked';
-    else if (Notification.permission === 'granted') state = (sub.ready && sub.on) ? 'on' : 'pending';
+    else if (Notification.permission === 'granted') state = (sub.ready && sub.on) ? 'on' : (isPaused() ? 'paused' : 'pending');
     var text = state === 'on' ? t('ui.notif_on', 'الإشعارات مفعّلة')
+      : state === 'paused' ? t('ui.notif_paused', 'الإشعارات متوقفة')
       : state === 'pending' ? t('ui.notif_pending', 'جاري تفعيل الإشعارات…')
       : state === 'blocked' ? t('ui.notif_blocked', 'الإشعارات محجوبة من المتصفح')
       : state === 'unsupported' ? t('ui.notif_unsupported', 'المتصفح لا يدعم الإشعارات')
@@ -3164,7 +3190,7 @@ OneSignalDeferred.push(async function (OneSignal) {
       }
       return Promise.resolve(OS.Notifications.requestPermission()).then(function (ok) {
         if (!ok) return null;
-        return Promise.resolve(OS.User.PushSubscription.optIn()).then(function () { readSub(OS); });
+        return Promise.resolve(OS.User.PushSubscription.optIn()).then(function () { setPaused(false); readSub(OS); });
       });
     }).then(function () { paintNotif(); ensureSub(); }, function () { paintNotif(); });
   }
@@ -3177,7 +3203,10 @@ OneSignalDeferred.push(async function (OneSignal) {
         if (!('Notification' in window)) return;
         var perm = Notification.permission;
         if (perm === 'denied') { openNotifHelp(); return; }
-        if (perm === 'granted') { ensureSub(); paintNotif(); return; }
+        if (perm === 'granted') {
+          if (sub.on) { unsubscribeNow(); return; }
+          setPaused(false); ensureSub(); paintNotif(); return;
+        }
         subscribeNow();
       });
     });
@@ -3185,7 +3214,7 @@ OneSignalDeferred.push(async function (OneSignal) {
       if (!OS) { paintNotif(); return; }
       readSub(OS);
       paintNotif();
-      if (Notification.permission === 'granted' && !sub.on) ensureSub();
+      if (Notification.permission === 'granted' && !sub.on && !isPaused()) ensureSub();
     }, function () { paintNotif(); });
   }
   paintAuth();
