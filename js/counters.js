@@ -112,4 +112,6 @@
   }
   load();
   window.addEventListener('load', function () { setTimeout(load, 1200); });
+
+  document.addEventListener('langchange', function () { try { paint(); } catch (e) {} });
 })();
