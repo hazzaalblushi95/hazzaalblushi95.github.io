@@ -805,7 +805,9 @@ html[data-theme="dark"] .notif-pill{background:#FFFFFF;color:#111110;border-colo
 .notif-cta[data-state="blocked"],.notif-cta[data-state="unsupported"]{opacity:.55;cursor:not-allowed}
 
 /* year filter chips */
-.year-bar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.year-bar{display:flex;gap:8px;flex-wrap:nowrap;margin:0 0 18px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;padding-block:2px 6px;-webkit-overflow-scrolling:touch;mask-image:linear-gradient(to right,transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100%);-webkit-mask-image:linear-gradient(to right,transparent 0,#000 16px,#000 calc(100% - 16px),transparent 100%)}
+.year-bar::-webkit-scrollbar{display:none;height:0}
+.year-chip{flex:0 0 auto}
 .year-chip{font:inherit;font-size:.86rem;font-weight:600;padding:7px 14px;border-radius:999px;border:1px solid #14120F;background:transparent;color:inherit;cursor:pointer;transition:background .2s,color .2s}
 .year-chip:hover{background:rgba(20,18,15,.06)}
 .year-chip.is-on{background:#14120F;color:#fff}
@@ -821,6 +823,39 @@ html[data-theme="dark"] .year-chip.is-on{background:#EDE7DC;color:#111110}
 .bio-groups{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:8px}
 .bio-groups li{line-height:1.75}
 .bio-groups b{font-weight:700}
+/* counters */
+.m-stats{display:inline-block;margin-inline-start:6px;font-size:.78rem;font-variant-numeric:tabular-nums;color:var(--muted,#6b6560);white-space:nowrap}
+html[data-theme="dark"] .m-stats{color:#a9a29a}
+
+/* ---- bio section — editorial rebuild ---- */
+.bio-wrap{max-width:1120px;margin-inline:auto}
+.bio-head{margin-block-end:clamp(20px,3vw,30px)}
+.bio-head h2{position:relative;display:inline-block;font-size:clamp(2.6rem,6.4vw,4.1rem);font-weight:700;letter-spacing:-.035em;line-height:1.02;padding-block-end:12px}
+.bio-head h2::after{content:"";position:absolute;inset-block-end:0;inset-inline-start:0;width:72px;height:4px;border-radius:99px;background:var(--green)}
+html[data-theme="dark"] .bio-head h2::after{background:var(--gold)}
+.bio-head p{margin-block-start:14px;color:var(--muted);font-size:15px}
+.bio-intro{text-align:start;max-width:62ch;font-size:clamp(1.06rem,1.45vw,1.2rem);line-height:1.9;color:var(--ink-soft);padding-block-end:clamp(20px,3vw,28px);border-block-end:1px solid var(--line)}
+.bio-block{margin-block-start:clamp(26px,4vw,44px);background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:clamp(16px,2.4vw,28px)}
+.bio-h{display:flex;align-items:center;gap:12px;font-size:clamp(1.12rem,1.9vw,1.35rem);font-weight:700;letter-spacing:-.01em;text-align:start}
+.bio-mark{flex:none;width:4px;height:22px;border-radius:99px;background:var(--accent)}
+html[data-theme="dark"] .bio-mark{background:var(--gold)}
+.bio-prose{max-width:62ch;margin-block-start:14px;display:grid;gap:12px;text-align:start;font-size:1.02rem;line-height:1.9;color:var(--ink-soft)}
+.bio-mosques{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:10px}
+@media(min-width:900px){.bio-mosques{grid-template-columns:1fr 1fr;gap:12px 16px}}
+.bio-mos{display:grid;grid-template-columns:38px minmax(0,1fr);align-items:center;gap:12px;background:var(--cream);border:1px solid var(--line-soft);border-radius:14px;padding:12px 14px;min-height:64px}
+html[data-theme="dark"] .bio-mos{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.10)}
+.bio-num{width:30px;height:30px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;background:var(--green);color:var(--cream);line-height:1}
+html[data-theme="dark"] .bio-num{background:var(--gold);color:#0D0D0D}
+.bio-line{display:flex;align-items:baseline;gap:10px;white-space:nowrap;overflow:hidden;text-align:start;font-size:15px;line-height:1.4}
+.bio-line b{font-weight:700;font-size:1em;color:var(--ink);flex:0 1 auto;min-width:0}
+.bio-meta{flex:0 0 auto;color:var(--muted);font-size:.86em;display:inline-flex;align-items:center;gap:4px}
+.bio-meta svg{width:13px;height:13px;flex:none;opacity:.7}
+.bio-regions{display:grid;gap:18px 22px;margin-block-start:18px}
+@media(min-width:700px){.bio-regions{grid-template-columns:1fr 1fr}}
+.bio-region-label{display:block;font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--muted);margin-block-end:8px}
+.bio-chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.bio-chips li{background:var(--cream);border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13.5px;color:var(--ink-soft)}
+html[data-theme="dark"] .bio-chips li{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.13);color:#EDEAE3}
 
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -3653,6 +3688,110 @@ OneSignalDeferred.push(async function (OneSignal) {
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
+})();
+
+</script>
+<script>
+/* عدادات الموقع — Firebase Realtime Database (قراءة واحدة مجمّعة، كتابة مفاتيح فريدة) */
+(function () {
+  var DB = 'https://hazza-site-default-rtdb.firebaseio.com/counters';
+  var K = 'hazza-counters';
+  var counts = { listen: {}, likes: {}, visits: 0 };
+
+  function rnd() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
+  function sid() {
+    var s = sessionStorage.getItem(K + '-sid');
+    if (!s) { s = rnd(); sessionStorage.setItem(K + '-sid', s); }
+    return s;
+  }
+  function did() {
+    var d = localStorage.getItem(K + '-did');
+    if (!d) { d = rnd() + rnd(); localStorage.setItem(K + '-did', d); }
+    return d;
+  }
+  function fmt(n) {
+    if (n >= 1000) { var v = (n / 1000).toFixed(1); return v.replace('.0', '') + 'k'; }
+    return String(n);
+  }
+  function put(path, val) {
+    try { return fetch(DB + path, { method: 'PUT', body: JSON.stringify(val === undefined ? true : val) }); }
+    catch (e) { return null; }
+  }
+  function del(path) { try { return fetch(DB + path, { method: 'DELETE' }); } catch (e) { return null; } }
+
+  function paint() {
+    var cards = document.querySelectorAll('.card[data-id]');
+    for (var i = 0; i < cards.length; i++) {
+      var card = cards[i], id = card.getAttribute('data-id');
+      var l = counts.listen[id] || 0, k = counts.likes[id] || 0;
+      if (!l && !k) continue;
+      var host = card.querySelector('.m-sub') || card.querySelector('.m-head');
+      if (!host) continue;
+      var el = card.querySelector('.m-stats');
+      if (!el) { el = document.createElement('span'); el.className = 'm-stats'; host.appendChild(el); }
+      el.textContent = (l ? '▶ ' + fmt(l) : '') + (l && k ? ' · ' : '') + (k ? '♥ ' + fmt(k) : '');
+    }
+    var v = document.querySelector('[data-visits]');
+    if (v) v.textContent = fmt(counts.visits);
+  }
+
+  function load() {
+    return fetch(DB + '.json').then(function (r) { return r.json(); }).then(function (j) {
+      j = j || {};
+      function map(node) {
+        var o = j[node] || {}, out = {};
+        for (var id in o) { if (o[id]) out[id] = Object.keys(o[id]).length; }
+        return out;
+      }
+      counts.listen = map('listen');
+      counts.likes = map('likes');
+      counts.visits = j.visits ? Object.keys(j.visits).length : 0;
+      paint();
+    }).catch(function () {});
+  }
+
+  function countListen(id) {
+    if (!id) return;
+    if (sessionStorage.getItem(K + '-l-' + id)) return;
+    sessionStorage.setItem(K + '-l-' + id, '1');
+    put('/listen/' + encodeURIComponent(id) + '/' + sid() + '.json');
+    counts.listen[id] = (counts.listen[id] || 0) + 1;
+    paint();
+  }
+
+  function syncLike(id, on) {
+    var path = '/likes/' + encodeURIComponent(id) + '/' + did() + '.json';
+    if (on) {
+      put(path);
+      counts.likes[id] = (counts.likes[id] || 0) + 1;
+    } else {
+      del(path);
+      counts.likes[id] = Math.max(0, (counts.likes[id] || 0) - 1);
+    }
+    paint();
+  }
+
+  document.addEventListener('click', function (e) {
+    var card = e.target.closest ? e.target.closest('.card[data-id]') : null;
+    if (!card) return;
+    var id = card.getAttribute('data-id');
+    var likeBtn = e.target.closest('.m-like');
+    if (likeBtn) {
+      var on = likeBtn.getAttribute('aria-pressed') === 'true';
+      syncLike(id, on);
+      return;
+    }
+    var playBtn = e.target.closest('.m-play, .mp-bigplay, .mp-toggle, .mp-yt-big');
+    if (playBtn) countListen(id);
+  }, false);
+
+  if (!sessionStorage.getItem(K + '-v')) {
+    sessionStorage.setItem(K + '-v', '1');
+    put('/visits/' + sid() + '.json');
+    counts.visits += 1;
+  }
+  load();
+  window.addEventListener('load', function () { setTimeout(load, 1200); });
 })();
 
 </script>
