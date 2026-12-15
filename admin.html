@@ -3802,8 +3802,9 @@ OneSignalDeferred.push(async function (OneSignal) {
     var id = card.getAttribute('data-id');
     var likeBtn = e.target.closest('.m-like');
     if (likeBtn) {
-      var on = likeBtn.getAttribute('aria-pressed') === 'true';
-      syncLike(id, on);
+      setTimeout(function () {
+        syncLike(id, likeBtn.getAttribute('aria-pressed') === 'true');
+      }, 0);
       return;
     }
     var playBtn = e.target.closest('.m-play, .mp-bigplay, .mp-toggle, .mp-yt-big');
