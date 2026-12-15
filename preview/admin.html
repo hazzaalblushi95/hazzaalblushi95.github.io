@@ -2375,6 +2375,7 @@ OneSignalDeferred.push(async function (OneSignal) {
   /* ---------------- notifications ---------------- */
   var notifBtns = [].slice.call(document.querySelectorAll('[data-notif]'));
   var notifHelp = document.getElementById('notif-help');
+  var sub = { ready: false, on: false, id: null, tries: 0 };
   function openNotifHelp() {
     if (!notifHelp) return;
     notifHelp.hidden = false;
@@ -2392,6 +2393,20 @@ OneSignalDeferred.push(async function (OneSignal) {
     var reloadBtn = notifHelp.querySelector('[data-notif-reload]');
     if (reloadBtn) reloadBtn.addEventListener('click', function () { location.reload(); });
   }
+  function osReady(timeoutMs) {
+    if (!window.__osReady) return Promise.resolve(null);
+    return Promise.race([
+      window.__osReady,
+      new Promise(function (res) { setTimeout(function () { res(null); }, timeoutMs || 8000); })
+    ]);
+  }
+  function readSub(OS) {
+    try {
+      sub.ready = true;
+      sub.id = OS.User.PushSubscription.id || null;
+      sub.on = !!OS.User.PushSubscription.optedIn || !!sub.id;
+    } catch (e) { sub.ready = true; sub.on = false; }
+  }
   function paintNotif() {
     if (!notifBtns.length) return;
     notifBtns.forEach(function (btn) { paintOne(btn); });
@@ -2400,9 +2415,10 @@ OneSignalDeferred.push(async function (OneSignal) {
     var label = notifBtn.querySelector('[data-notif-label]');
     var state = 'off';
     if (!('Notification' in window) || !('serviceWorker' in navigator)) state = 'unsupported';
-    else if (Notification.permission === 'granted') state = 'on';
     else if (Notification.permission === 'denied') state = 'blocked';
+    else if (Notification.permission === 'granted') state = (sub.ready && sub.on) ? 'on' : 'pending';
     var text = state === 'on' ? t('ui.notif_on', 'الإشعارات مفعّلة')
+      : state === 'pending' ? t('ui.notif_pending', 'جاري تفعيل الإشعارات…')
       : state === 'blocked' ? t('ui.notif_blocked', 'الإشعارات محجوبة من المتصفح')
       : state === 'unsupported' ? t('ui.notif_unsupported', 'المتصفح لا يدعم الإشعارات')
       : t('ui.notif_off', 'فعّل الإشعارات');
@@ -2411,25 +2427,32 @@ OneSignalDeferred.push(async function (OneSignal) {
     notifBtn.setAttribute('aria-label', text);
     notifBtn.disabled = (state === 'unsupported');
   }
-  function osReady(timeoutMs) {
-    if (!window.__osReady) return Promise.resolve(null);
-    return Promise.race([
-      window.__osReady,
-      new Promise(function (res) { setTimeout(function () { res(null); }, timeoutMs || 4000); })
-    ]);
+  function ensureSub() {
+    return osReady(9000).then(function (OS) {
+      if (!OS) return null;
+      readSub(OS);
+      if (sub.on) return null;
+      return Promise.resolve(OS.User.PushSubscription.optIn()).then(function () {
+        readSub(OS);
+        if (!sub.on && sub.tries < 3) {
+          sub.tries++;
+          return new Promise(function (r) { setTimeout(r, 1400); }).then(ensureSub);
+        }
+        return null;
+      });
+    }).then(function () { paintNotif(); }, function () { paintNotif(); });
   }
   function subscribeNow() {
-    var settle = function () { paintNotif(); setTimeout(paintNotif, 900); setTimeout(paintNotif, 2500); };
-    osReady(4000).then(function (OneSignal) {
-      if (!OneSignal) {
+    osReady(10000).then(function (OS) {
+      if (!OS) {
         if ('Notification' in window) return Notification.requestPermission();
         return null;
       }
-      return OneSignal.Notifications.requestPermission().then(function (ok) {
+      return Promise.resolve(OS.Notifications.requestPermission()).then(function (ok) {
         if (!ok) return null;
-        return OneSignal.User.PushSubscription.optIn();
+        return Promise.resolve(OS.User.PushSubscription.optIn()).then(function () { readSub(OS); });
       });
-    }).then(settle, settle);
+    }).then(function () { paintNotif(); ensureSub(); }, function () { paintNotif(); });
   }
   if (notifBtns.length) {
     if ('serviceWorker' in navigator) {
@@ -2440,17 +2463,16 @@ OneSignalDeferred.push(async function (OneSignal) {
         if (!('Notification' in window)) return;
         var perm = Notification.permission;
         if (perm === 'denied') { openNotifHelp(); return; }
-        if (perm === 'granted') {
-          osReady(4000).then(function (OneSignal) {
-            if (!OneSignal) return null;
-            return OneSignal.User.PushSubscription.optIn();
-          }).then(function () { paintNotif(); setTimeout(paintNotif, 900); }, function () {});
-          paintNotif();
-          return;
-        }
+        if (perm === 'granted') { ensureSub(); paintNotif(); return; }
         subscribeNow();
       });
     });
+    osReady(9000).then(function (OS) {
+      if (!OS) { paintNotif(); return; }
+      readSub(OS);
+      paintNotif();
+      if (Notification.permission === 'granted' && !sub.on) ensureSub();
+    }, function () { paintNotif(); });
   }
   paintAuth();
   paintNotif();
