@@ -2796,6 +2796,8 @@ OneSignalDeferred.push(async function (OneSignal) {
         if (!data.yt) { toast(t('ui.no_media', 'الفيديو مش متاح')); return; }
         if (frame.querySelector('iframe')) {
           frame.innerHTML = '';
+          stage.hidden = true;
+          card.classList.remove('is-open', 'is-playing');
           actions.playBtn.innerHTML = ICON.play + '<span>' + t('ui.play', 'تشغيل') + '</span>';
           return;
         }
@@ -2807,6 +2809,7 @@ OneSignalDeferred.push(async function (OneSignal) {
         ifr.allowFullscreen = true;
         ifr.loading = 'lazy';
         frame.appendChild(ifr);
+        stage.hidden = false;
         actions.playBtn.innerHTML = ICON.pause + '<span>' + t('ui.pause', 'إيقاف') + '</span>';
         card.classList.add('is-open', 'is-playing');
       }
