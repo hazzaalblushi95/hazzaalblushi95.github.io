@@ -881,6 +881,9 @@ html[data-theme="dark"] .m-act.m-like[aria-pressed="true"] svg{fill:#FF6B62;stro
 .kids-card .m-stats{display:flex;align-items:center;gap:14px;margin-block-start:0;font-size:12.5px;line-height:1;color:var(--muted);font-variant-numeric:tabular-nums}
 .kids-card .m-stats .st-k{color:var(--red);font-weight:600}
 html[data-theme="dark"] .kids-card .m-stats .st-k{color:#FF6B62}
+/* keep kids thumbs fixed 16:10 whatever the poster aspect */
+.kids-thumb{position:relative;overflow:hidden}
+.kids-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any">
