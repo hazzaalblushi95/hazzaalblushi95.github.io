@@ -817,6 +817,10 @@ html[data-theme="dark"] .year-chip.is-on{background:#EDE7DC;color:#111110}
 .bio p{line-height:1.95}
 .bio-list{margin:10px 0 0;padding-inline-start:1.35em;display:grid;gap:7px}
 .bio-list li{line-height:1.7}
+/* bio country groups */
+.bio-groups{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+.bio-groups li{line-height:1.75}
+.bio-groups b{font-weight:700}
 
 </style>
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -931,8 +935,14 @@ html[data-theme="dark"] .year-chip.is-on{background:#EDE7DC;color:#111110}
       <li>مسجد الشيخ زايد — عجمان، الإمارات</li>
       <li>مسجد محمد الأمين صلى الله عليه وسلم — بيروت، لبنان</li>
     </ol>
-    <h3>دول أمَّ فيها المصلين خارج شهر رمضان</h3>
-    <p>روسيا، ومصر، والسودان، والأردن، والسعودية.</p>
+    <h3>دول أمَّ فيها المصلين</h3>
+    <ul class="bio-groups">
+      <li><b>الخليج والعراق:</b> السعودية، الإمارات، سلطنة عمان، قطر، البحرين، الكويت، العراق</li>
+      <li><b>الشام ومصر والسودان:</b> الأردن، لبنان، مصر، السودان</li>
+      <li><b>آسيا:</b> إندونيسيا، ماليزيا</li>
+      <li><b>أوروبا:</b> بريطانيا، ويلز، تركيا، روسيا</li>
+      <li><b>وأستراليا</b></li>
+    </ul>
   </div>
 </section>
 </main>
