@@ -1735,6 +1735,19 @@ window.MEDIA_MANIFEST = {
 };
 
 </script>
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<script>
+window.OneSignalDeferred = window.OneSignalDeferred || [];
+OneSignalDeferred.push(async function (OneSignal) {
+  await OneSignal.init({
+    appId: "46d8487e-98da-43f3-a249-41e179507346",
+    notifyButton: { enable: false },
+    allowLocalhostAsSecureOrigin: true,
+    serviceWorkerPath: "/preview/OneSignalSDKWorker.js",
+    serviceWorkerParam: { scope: "/preview/" }
+  });
+});
+</script>
 <script>
 /* Publish panel: writes data/items.json + cover images straight to GitHub
    through the Contents API, using a fine-grained token the owner pastes once. */
