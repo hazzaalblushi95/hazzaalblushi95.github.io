@@ -92,7 +92,9 @@
 
   function show(st) {
     build();
-    titleEl.textContent = st.title || 'تلاوة';
+    var _e = (window.I18N || {})['ui.recitation'];
+    var _l = (document.documentElement.lang || 'ar').slice(0, 2);
+    titleEl.textContent = st.title || (_e && (_e[_l] || _e.ar)) || 'تلاوة';
     bar.classList.add('on');
     if (audio.getAttribute('src') !== st.src) {
       audio.src = st.src;
@@ -117,6 +119,16 @@
     if (st.playing) {
       var pr = audio.play();
       if (pr && pr.catch) pr.catch(function () { bar.classList.add('paused'); toggle.textContent = '▶'; });
+    }
+  });
+
+  document.addEventListener('langchange', function () {
+    var st = null;
+    try { st = JSON.parse(localStorage.getItem('hazza-mini') || 'null'); } catch (e) {}
+    if (st && titleEl) {
+      var _e = (window.I18N || {})['ui.recitation'];
+      var _l = (document.documentElement.lang || 'ar').slice(0, 2);
+      titleEl.textContent = st.title || (_e && (_e[_l] || _e.ar)) || 'تلاوة';
     }
   });
 })();
