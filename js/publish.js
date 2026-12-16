@@ -117,6 +117,25 @@
     return (s || 'cover').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'cover';
   }
 
+  /* direct file link — for files too big for GitHub (100 MB limit) */
+  var EXT_AUDIO = ['mp3', 'm4a', 'aac', 'ogg', 'oga', 'opus', 'wav', 'flac', 'weba'];
+  var EXT_VIDEO = ['mp4', 'm4v', 'webm', 'ogv', 'mov'];
+  function parseDirect(raw) {
+    var v = (raw || '').trim();
+    if (!v) return { url: '', type: '' };
+    var u;
+    try { u = new URL(v); } catch (e) { return { error: 'اللينك مش صحيح — لازم يبدأ بـ https://' }; }
+    if (u.protocol !== 'https:') return { error: 'اللينك لازم يبدأ بـ https://' };
+    if (/(^|\.)(drive|docs)\.google\.com$/i.test(u.hostname)) {
+      return { error: 'لينك جوجل درايف مش هيعزف على الموقع. نزّل الملف وارفعه من الجهاز، أو استخدم لينك مباشر (ملف .mp3 أو .mp4) من استضافة ملفات.' };
+    }
+    var m = u.pathname.toLowerCase().match(/\.([a-z0-9]+)$/);
+    var ext = m ? m[1] : '';
+    if (EXT_AUDIO.indexOf(ext) > -1) return { url: u.href, type: ext === 'mp3' ? 'audio/mpeg' : 'audio/' + ext };
+    if (EXT_VIDEO.indexOf(ext) > -1) return { url: u.href, type: ext === 'mp4' ? 'video/mp4' : 'video/' + ext };
+    return { error: 'اللينك لازم ينتهي بامتداد ملف صوت أو فيديو: mp3، m4a، wav، ogg، mp4، webm، mov. أي لينك بيفتح صفحة (يوتيوب أو درايف) مش هيعزف.' };
+  }
+
   function publish(form, status) {
     if (!tok()) { status('لازم تحط التوكن الأول من الإعدادات.', true); return Promise.reject(new Error('no token')); }
     var fd = new FormData(form);
@@ -128,6 +147,8 @@
       surah: fd.get('surah') ? Number(fd.get('surah')) : null,
       hijri: (fd.get('hijri') || '').trim(),
       video_url: (fd.get('video_url') || '').trim(),
+      direct_url: (fd.get('direct_url') || '').trim(),
+      media_url: '',
       media_path: '',
       media_type: '',
       cover_path: '',
@@ -144,7 +165,16 @@
     /* routing: video link wins, then uploaded file, then nothing */
     var isYT = /youtu\.?be/.test(item.video_url);
 
-    if (mediaFile && !isYT) {
+    var direct = parseDirect(item.direct_url);
+    if (item.direct_url) {
+      if (direct.error) { status(direct.error, true); return Promise.reject(new Error('direct')); }
+      if (isYT) { status('عندك لينك يوتيوب فوق. شيله لو عايز تنشر من اللينك المباشر.', true); return Promise.reject(new Error('yt')); }
+      if (mediaFile) { status('اختار حاجة واحدة: ملف من الجهاز، أو لينك مباشر — مش الاتنين.', true); return Promise.reject(new Error('both')); }
+      item.media_url = direct.url;
+      item.media_type = direct.type;
+    }
+
+    if (mediaFile && !isYT && !item.media_url) {
       if (mediaFile.size > MAX_UPLOAD) {
         status('الملف ' + human(mediaFile.size) + ' أكبر من 100 ميجا، مش هينفع يترفع على GitHub. حط لينك مباشر للملف في خانة اللينك المباشر.', true);
         return Promise.reject(new Error('too big'));
@@ -201,3 +231,4 @@
 
   window.HazzaPublish = { publish: publish, token: tok, setToken: setTok, human: human, MAX_UPLOAD: MAX_UPLOAD };
 })();
+

@@ -449,7 +449,7 @@
         var mb = (f.size / 1048576).toFixed(1);
         var t = f.name + ' — ' + mb + ' MB';
         if (f.size > 95 * 1024 * 1024) {
-          t += ' — أكبر من ١٠٠ ميجا: ارفعه على يوتيوب وحط اللينك فوق.';
+          t += ' — أكبر من ١٠٠ ميجا: حط لينك مباشر للملف في خانة اللينك تحت.';
         } else {
           t += ' — هيتحمّل على assets/uploads/';
         }
@@ -522,14 +522,33 @@
       var want = feed.getAttribute('data-feed');
       var rows = list.filter(function (it) { return !want || it.section === want; }).slice(-6).reverse();
       if (!rows.length) return;
+      var esc = function (s) {
+        return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      };
+      var mediaKind = function (it) {
+        var url = it.media_url || it.media_path || '';
+        if (!url) return '';
+        var type = (it.media_type || '').toLowerCase();
+        if (type.indexOf('video/') === 0) return 'video';
+        if (type.indexOf('audio/') === 0) return 'audio';
+        return /\.(mp4|m4v|webm|ogv|mov)(\?|#|$)/i.test(url) ? 'video' : 'audio';
+      };
       feed.innerHTML = rows.map(function (it) {
-        var cover = it.cover_path ? '<img class="m-poster" src="' + it.cover_path + '" alt="" loading="lazy">' : '';
-        var title = it.title_ar || it.title_en || '';
-        var sub = it.desc || it.title_en || '';
-        return '<a class="card media media--pub" href="' + (it.video_url || '#') + '" target="_blank" rel="noopener">' + cover +
-          '<div class="m-head"><span class="m-meta"><span class="m-title">' + title + '</span><span class="m-sub">' + sub + '</span></span></div></a>';
+        var cover = it.cover_path ? '<img class="m-poster" src="' + esc(it.cover_path) + '" alt="" loading="lazy">' : '';
+        var title = esc(it.title_ar || it.title_en || '');
+        var sub = esc(it.desc || it.title_en || '');
+        var head = '<div class="m-head"><span class="m-meta"><span class="m-title">' + title + '</span><span class="m-sub">' + sub + '</span></span></div>';
+        var url = it.media_url || it.media_path || '';
+        var kind = mediaKind(it);
+        if (url && kind) {
+          var id = esc(it.created_at || it.title_en || it.title_ar || 'item');
+          return '<article class="card media media--pub" data-id="' + id + '" data-kind="' + kind + '" data-src="' + esc(url) + '"' +
+            (it.cover_path ? ' data-poster="' + esc(it.cover_path) + '"' : '') + '>' + cover + head + '</article>';
+        }
+        return '<a class="card media media--pub" href="' + esc(it.video_url || '#') + '" target="_blank" rel="noopener">' + cover + head + '</a>';
       }).join('');
       feed.classList.add('in');
+      if (window.HazzaPlayer) window.HazzaPlayer.init(feed);
       var sec = feed.closest('section'); if (sec) sec.hidden = false;
     }).catch(function () {});
   }
@@ -706,4 +725,5 @@
 /* ---------- v6: soft navigation removed — it swapped <main> without re-running
    player.js/tab bindings, which left every card without its action buttons and the
    tabs and filters dead. Every link is a normal page load again. ---------- */
+
 

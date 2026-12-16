@@ -224,6 +224,8 @@
 
   /* --------------------------------------------------------------- wiring */
   function initCard(card) {
+    if (card.getAttribute('data-mp-init')) return;
+    card.setAttribute('data-mp-init', '1');
     var data = {
       id: card.dataset.id,
       kind: card.dataset.kind || 'audio',
@@ -240,6 +242,9 @@
         data.sources = entry.sources || [];
         data.poster = entry.poster || data.poster;
         data.src = data.sources.length ? data.sources[0].src : '';
+      } else if (data.src) {
+        /* a direct video link that is not in the manifest (published from the panel) */
+        data.sources = [{ label: 'mp4', src: data.src }];
       }
     } else {
       if (data.src) data.sources = [{ label: 'audio', src: data.src }];
@@ -645,6 +650,14 @@
     });
   }
 
+  /* let other scripts (the published-items feed) turn new cards into players */
+  window.HazzaPlayer = {
+    init: function (root) {
+      (root || document).querySelectorAll('.media, .kids-card').forEach(initCard);
+    }
+  };
+
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
   else boot();
 })();
+
