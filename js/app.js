@@ -33,6 +33,9 @@
   function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 
   function applyLang(lang) {
+    /* a page can pin its own language (the admin panel stays Arabic) */
+    var lockLang = document.documentElement.getAttribute('data-lang-lock');
+    if (lockLang) lang = lockLang;
     if (LANGS.indexOf(lang) < 0) lang = 'ar';
     var html = document.documentElement;
     html.setAttribute('lang', lang);
@@ -65,7 +68,8 @@
     document.querySelectorAll('.lang button').forEach(function (b) {
       b.setAttribute('aria-pressed', String(b.getAttribute('data-lang') === lang));
     });
-    store('hazza-lang', lang);
+    if (lockLang) document.querySelectorAll('.lang').forEach(function (el) { el.style.display = 'none'; });
+    if (!lockLang) store('hazza-lang', lang);
     paintTicker();
     document.dispatchEvent(new CustomEvent('langchange', { detail: lang }));
   }
@@ -702,3 +706,4 @@
 /* ---------- v6: soft navigation removed — it swapped <main> without re-running
    player.js/tab bindings, which left every card without its action buttons and the
    tabs and filters dead. Every link is a normal page load again. ---------- */
+
