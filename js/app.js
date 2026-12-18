@@ -59,8 +59,11 @@
       if (v) el.textContent = v;
     });
 
+    var fullTitle = document.body.getAttribute('data-title-full-' + lang);
     var titleKey = document.body.getAttribute('data-title');
-    if (titleKey && I18N[titleKey]) {
+    if (fullTitle) {
+      document.title = fullTitle;
+    } else if (titleKey && I18N[titleKey]) {
       var name = (I18N['site.name'] || {})[lang] || '';
       document.title = I18N[titleKey][lang] + ' · ' + name;
     }
